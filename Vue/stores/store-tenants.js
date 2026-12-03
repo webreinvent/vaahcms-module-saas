@@ -10,12 +10,13 @@ let ajax_url = base_url + "/saas/tenants";
 let empty_query = {
     page: 1,
     q: null,
-    search_by: null,
+    search_by: "",
     sort_by: null,
     sort_order: 'desc',
     from: null,
     to: null,
     trashed: null,
+    filter: null,
     recount: null,
 };
 

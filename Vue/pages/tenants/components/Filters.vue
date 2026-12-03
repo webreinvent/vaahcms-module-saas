@@ -8,6 +8,19 @@ import VhFieldVertical from './../../../vaahvue/vue-three/primeflex/VhFieldVerti
 
 const store = useTenantStore();
 
+//---------select options (OpenVue Select reads the `options` prop, not <option> slots)
+const sort_by_options = [
+    {label: "- Sort by -", value: ""},
+    {label: "Id", value: "id"},
+    {label: "Name", value: "name"},
+    {label: "Slug", value: "slug"},
+    {label: "Updated at", value: "updated_at"},
+];
+const sort_order_options = [
+    {label: "Descending", value: "desc"},
+    {label: "Ascending", value: "asc"},
+];
+
 //---------date range
 const date_from = ref(null);
 const date_to = ref(null);
@@ -39,70 +52,62 @@ const setDateTo = (value) => {
         <Drawer v-model:visible="store.show_filters"
                  position="right">
 
-            <VhFieldVertical >
+            <VhFieldVertical>
                 <template #label>
                     <b>Sort By:</b>
                 </template>
 
                 <Select v-model="store.query.sort_by"
-                        class="p-inputtext-sm"
+                        :options="sort_by_options"
+                        optionLabel="label"
+                        optionValue="value"
+                        class="p-inputtext-sm w-full"
+                        data-testid="tenants-filters-sort-by"
+                        placeholder="- Sort by -"
                         @change="store.setFilter()">
-                    <option value="">- Sort by -</option>
-                    <option value="id">Id</option>
-                    <option value="name">Name</option>
-                    <option value="slug">Slug</option>
-                    <option value="updated_at">Updated at</option>
                 </Select>
 
             </VhFieldVertical>
 
             <Divider/>
 
-            <VhFieldVertical >
+            <VhFieldVertical>
                 <template #label>
                     <b>Sort Order:</b>
                 </template>
 
-                <div class="field-radiobutton">
-                    <RadioButton name="sort-order-desc"
-                                 value="desc"
-                                 data-testid="tenants-filters-sort-order-desc"
-                                 @change="store.setFilter()"
-                                 v-model="store.query.sort_order" />
-                    <label for="sort-order-desc">Descending</label>
-                </div>
-                <div class="field-radiobutton">
-                    <RadioButton name="sort-order-asc"
-                                 value="asc"
-                                 data-testid="tenants-filters-sort-order-asc"
-                                 @change="store.setFilter()"
-                                 v-model="store.query.sort_order" />
-                    <label for="sort-order-asc">Ascending</label>
-                </div>
+                <Select v-model="store.query.sort_order"
+                        :options="sort_order_options"
+                        optionLabel="label"
+                        optionValue="value"
+                        class="p-inputtext-sm w-full"
+                        data-testid="tenants-filters-sort-order"
+                        @change="store.setFilter()">
+                </Select>
 
             </VhFieldVertical>
 
             <Divider/>
 
-            <VhFieldVertical >
+            <VhFieldVertical>
                 <template #label>
                     <b>Trashed:</b>
                 </template>
 
-                <div class="field-radiobutton">
-                    <RadioButton name="trashed-include"
-                                 value="1"
-                                 data-testid="tenants-filters-trashed-include"
-                                 @change="store.setFilter()"
-                                 v-model="store.query.trashed" />
-                    <label for="trashed-include">Include Trashed</label>
+                <div class="field-checkbox flex align-items-center gap-2">
+                    <Checkbox v-model="store.query.trashed"
+                              binary
+                              inputId="tenants-filters-trashed"
+                              data-testid="tenants-filters-trashed"
+                              @change="store.setFilter()"/>
+                    <label for="tenants-filters-trashed">Include Trashed</label>
                 </div>
 
             </VhFieldVertical>
 
             <Divider/>
 
-            <VhFieldVertical >
+            <VhFieldVertical>
                 <template #label>
                     <b>Updated Between:</b>
                 </template>
@@ -110,13 +115,13 @@ const setDateTo = (value) => {
                 <DatePicker v-model="date_from"
                             placeholder="From"
                             data-testid="tenants-filters-date-from"
-                            class="p-inputtext-sm"
+                            class="p-inputtext-sm w-full"
                             @onBlur="setDateFrom(date_from)" />
 
                 <DatePicker v-model="date_to"
                             placeholder="To"
                             data-testid="tenants-filters-date-to"
-                            class="p-inputtext-sm"
+                            class="p-inputtext-sm w-full"
                             @onBlur="setDateTo(date_to)" />
 
             </VhFieldVertical>

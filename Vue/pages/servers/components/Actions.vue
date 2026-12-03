@@ -5,6 +5,17 @@ import Filters from './Filters.vue'
 
 const store = useServerStore();
 
+const search_by_options = [
+    {label: "All", value: ""},
+    {label: "Name", value: "name"},
+    {label: "Slug", value: "slug"},
+];
+const bulk_status_options = [
+    {label: "- Select Status -", value: ""},
+    {label: "Active", value: 1},
+    {label: "Inactive", value: 0},
+];
+
 </script>
 
 <template>
@@ -30,13 +41,13 @@ const store = useServerStore();
 
                 <Select v-if="store.bulk_action.action === 'bulk-change-status'"
                         v-model="store.bulk_action.data.status"
+                        :options="bulk_status_options"
+                        optionLabel="label"
+                        optionValue="value"
                         placeholder="- Select Status -"
                         data-testid="servers-actions-bulk-status"
                         class="p-inputtext-sm"
                         style="width: 130px;">
-                    <option value=""></option>
-                    <option :value="1">Active</option>
-                    <option :value="0">Inactive</option>
                 </Select>
 
                 <Button label="Apply"
@@ -53,13 +64,14 @@ const store = useServerStore();
                  style="margin-left: auto;">
 
                 <Select v-model="store.query.search_by"
+                        :options="search_by_options"
+                        optionLabel="label"
+                        optionValue="value"
                         @change="store.setFilter()"
                         data-testid="servers-actions-search-by"
                         class="p-inputtext-sm"
-                        style="width: 110px;">
-                    <option value="">All</option>
-                    <option value="name">Name</option>
-                    <option value="slug">Slug</option>
+                        style="width: 110px;"
+                        placeholder="All">
                 </Select>
 
                 <InputGroup class="w-full saas-list-search"
