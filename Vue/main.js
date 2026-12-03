@@ -170,7 +170,10 @@ selectionStyle.textContent =
     '#appSaas ::selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
     '#appSaas ::-moz-selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
     '#appSaas .saas-panel-action { height: 2.5714rem; font-size: 1rem; }\n' +
-    '#appSaas .saas-form-actions .p-button { height: 2.5714rem; font-size: 1rem; }';
+    '#appSaas .saas-form-actions .p-button { height: 2.5714rem; font-size: 1rem; }\n' +
+    /* InputNumber renders a padded wrapper span; drop the padding so its inner
+       input fills the column width like the InputText/Select fields. */
+    '#appSaas .p-inputnumber { padding: 0; }';
 document.head.appendChild(selectionStyle);
 
 app.mount('#appSaas')

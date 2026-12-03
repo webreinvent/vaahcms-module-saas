@@ -97,7 +97,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div :class="store.item && store.item.id ? 'col-6' : 'col-9'">
+    <div class="col-6">
 
         <Panel class="is-small" v-if="store.item">
 
@@ -105,8 +105,11 @@ const confirmDelete = () => {
 
                 <div class="flex flex-row py-1">
                     <div class="p-panel-title">
-                        <span>
-                            Details
+                        <span v-if="store.item.id">
+                            Update
+                        </span>
+                        <span v-else>
+                            Create
                         </span>
                     </div>
                 </div>
@@ -241,51 +244,26 @@ const confirmDelete = () => {
                                v-model="store.item.sub_domain"/>
                 </VhField>
 
-            </div>
+            <!-- create / update fields merged into this single panel -->
 
-        </Panel>
-
-    </div>
-
-    <div class="col-3">
-
-        <Panel class="is-small" v-if="store.item">
-
-            <template class="p-1" #header>
-
-                <div class="flex flex-row">
-                    <div class="p-panel-title">
-                        <span v-if="store.item.id">
-                            Update
-                        </span>
-                        <span v-else>
-                            Create
-                        </span>
-                    </div>
-                </div>
-
-            </template>
-
-            <div class="py-2">
-
-                <VhField label="Database Name" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Database Name" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-database_name"
                                data-testid="tenants-database_name"
                                v-model="store.item.database_name"/>
                 </VhField>
 
-                <VhField label="Database Username" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Database Username" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-database_username"
                                data-testid="tenants-database_username"
                                v-model="store.item.database_username"/>
                 </VhField>
 
-                <VhField label="Database Password" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Database Password" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-database_password"
                                data-testid="tenants-database_password"
@@ -293,24 +271,24 @@ const confirmDelete = () => {
                                v-model="store.item.database_password"/>
                 </VhField>
 
-                <VhField label="Database Charset" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Database Charset" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-database_charset"
                                data-testid="tenants-database_charset"
                                v-model="store.item.database_charset"/>
                 </VhField>
 
-                <VhField label="Database Collation" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Database Collation" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-database_collation"
                                data-testid="tenants-database_collation"
                                v-model="store.item.database_collation"/>
                 </VhField>
 
-                <VhField label="Database SSL Mode" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Database SSL Mode" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <Select v-model="store.item.database_sslmode"
                             name="tenants-database_sslmode"
                             data-testid="tenants-database_sslmode"
@@ -321,24 +299,24 @@ const confirmDelete = () => {
 
                 <div v-if="store.item.database_sslmode && store.item.database_sslmode !== 'disable'">
 
-                    <VhField label="SSL Key Path" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="SSL Key Path" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="tenant-ssl_key_path"
                                    data-testid="tenant-ssl_key_path"
                                    v-model="store.item.meta.ssl_key_path"/>
                     </VhField>
 
-                    <VhField label="SSL Cert Path" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="SSL Cert Path" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="tenant-cert_path"
                                    data-testid="tenant-cert_path"
                                    v-model="store.item.meta.ssl_cert_path"/>
                     </VhField>
 
-                    <VhField label="SSL CA Path" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="SSL CA Path" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="tenant-ssl_ca_path"
                                    data-testid="tenant-ssl_ca_path"
@@ -347,8 +325,8 @@ const confirmDelete = () => {
 
                 </div>
 
-                <VhField label="Is Active" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Is Active" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <div class="field-radiobutton">
                         <RadioButton name="tenants-is_active"
                                      :value="1"
@@ -365,8 +343,8 @@ const confirmDelete = () => {
                     </div>
                 </VhField>
 
-                <VhField label="Notes" class="mb-0" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Notes" class="mb-0" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <Textarea class="w-full p-inputtext-sm"
                               name="tenants-notes"
                               data-testid="tenants-notes"

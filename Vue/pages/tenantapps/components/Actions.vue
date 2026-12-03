@@ -62,7 +62,7 @@ const store = useTenantAppStore();
                 </Select>
 
                 <InputGroup class="w-full saas-list-search"
-                            style="flex: 1 1 340px; min-width: 320px; max-width: 520px;">
+                            style="flex: 1 1 340px; min-width: 0; max-width: 520px; width: 100%;">
                     <InputText v-model="store.query.q"
                                class="p-inputtext-sm w-full"
                                @keyup.enter="store.delayedSearch()"

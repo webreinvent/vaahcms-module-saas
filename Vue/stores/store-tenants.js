@@ -109,7 +109,7 @@ export const useTenantStore = defineStore({
                     break;
                 default:
                     this.view = 'small';
-                    this.list_view_width = 3;
+                    this.list_view_width = 6;
                     break
             }
         },

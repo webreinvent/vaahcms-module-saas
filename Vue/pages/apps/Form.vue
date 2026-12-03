@@ -100,7 +100,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div :class="store.item && store.item.id ? 'col-6' : 'col-9'">
+    <div class="col-6">
 
         <Panel class="is-small" v-if="store.item">
 
@@ -108,8 +108,11 @@ const confirmDelete = () => {
 
                 <div class="flex flex-row py-1">
                     <div class="p-panel-title">
-                        <span>
-                            Details
+                        <span v-if="store.item.id">
+                            Update
+                        </span>
+                        <span v-else>
+                            Create
                         </span>
                     </div>
                 </div>
@@ -266,35 +269,10 @@ const confirmDelete = () => {
                                v-model="store.item.sample_data_class"/>
                 </VhField>
 
-            </div>
+            <!-- create / update fields merged into this single panel -->
 
-        </Panel>
-
-    </div>
-
-    <div class="col-3">
-
-        <Panel class="is-small" v-if="store.item">
-
-            <template class="p-1" #header>
-
-                <div class="flex flex-row">
-                    <div class="p-panel-title">
-                        <span v-if="store.item.id">
-                            Update
-                        </span>
-                        <span v-else>
-                            Create
-                        </span>
-                    </div>
-                </div>
-
-            </template>
-
-            <div class="py-2">
-
-                <VhField label="Excerpt" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Excerpt" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <Textarea class="w-full p-inputtext-sm"
                               name="apps-excerpt"
                               data-testid="apps-excerpt"
@@ -303,8 +281,8 @@ const confirmDelete = () => {
                               v-model="store.item.excerpt"/>
                 </VhField>
 
-                <VhField label="Notes" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Notes" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <Textarea class="w-full p-inputtext-sm"
                               name="apps-notes"
                               data-testid="apps-notes"
@@ -313,8 +291,8 @@ const confirmDelete = () => {
                               v-model="store.item.notes"/>
                 </VhField>
 
-                <VhField label="Is Active" class="mb-0" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Is Active" class="mb-0" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <div class="field-radiobutton">
                         <RadioButton name="apps-is_active"
                                      :value="1"

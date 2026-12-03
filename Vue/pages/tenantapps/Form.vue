@@ -78,7 +78,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div :class="store.item && store.item.id ? 'col-6' : 'col-9'">
+    <div class="col-6">
 
         <Panel class="is-small" v-if="store.item">
 
@@ -86,8 +86,11 @@ const confirmDelete = () => {
 
                 <div class="flex flex-row py-1">
                     <div class="p-panel-title">
-                        <span>
-                            Details
+                        <span v-if="store.item.id">
+                            Update
+                        </span>
+                        <span v-else>
+                            Create
                         </span>
                     </div>
                 </div>

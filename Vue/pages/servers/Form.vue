@@ -78,7 +78,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div :class="store.item && store.item.id ? 'col-6' : 'col-9'">
+    <div class="col-6">
 
         <Panel class="is-small" v-if="store.item">
 
@@ -86,8 +86,11 @@ const confirmDelete = () => {
 
                 <div class="flex flex-row py-1">
                     <div class="p-panel-title">
-                        <span>
-                            Details
+                        <span v-if="store.item.id">
+                            Update
+                        </span>
+                        <span v-else>
+                            Create
                         </span>
                     </div>
                 </div>
@@ -225,38 +228,13 @@ const confirmDelete = () => {
                                  v-model="store.item.port"/>
                 </VhField>
 
-            </div>
-
-        </Panel>
-
-    </div>
-
-    <div class="col-3">
-
-        <Panel class="is-small" v-if="store.item">
-
-            <template class="p-1" #header>
-
-                <div class="flex flex-row">
-                    <div class="p-panel-title">
-                        <span v-if="store.item.id">
-                            Update
-                        </span>
-                        <span v-else>
-                            Create
-                        </span>
-                    </div>
-                </div>
-
-            </template>
-
-            <div class="py-2">
+            <!-- create / update fields merged into this single panel -->
 
                 <div v-if="store.item.host_type === 'MySql'
                         || store.item.host_type === 'DigitalOcean-MySql'">
 
-                    <VhField label="Username" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="Username" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-username"
                                    data-testid="servers-username"
@@ -264,8 +242,8 @@ const confirmDelete = () => {
                                    v-model="store.item.username"/>
                     </VhField>
 
-                    <VhField label="Password" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="Password" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-password"
                                    data-testid="servers-password"
@@ -278,40 +256,40 @@ const confirmDelete = () => {
 
                 <div v-if="store.item.host_type === 'CPanel-MySql'">
 
-                    <VhField label="CPanel Domain" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="CPanel Domain" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-cpanel-domain"
                                    data-testid="servers-cpanel-domain"
                                    v-model="store.item.meta.cpanel_domain"/>
                     </VhField>
 
-                    <VhField label="CPanel API Token" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="CPanel API Token" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-cpanel-api-token"
                                    data-testid="servers-cpanel-api-token"
                                    v-model="store.item.meta.cpanel_api_token"/>
                     </VhField>
 
-                    <VhField label="CPanel Username" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="CPanel Username" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-cpanel-username"
                                    data-testid="servers-cpanel-username"
                                    v-model="store.item.meta.cpanel_username"/>
                     </VhField>
 
-                    <VhField label="CPanel Protocol" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="CPanel Protocol" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-cpanel-protocol"
                                    data-testid="servers-cpanel-protocol"
                                    v-model="store.item.meta.protocol"/>
                     </VhField>
 
-                    <VhField label="CPanel Port" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="CPanel Port" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-cpanel-port"
                                    data-testid="servers-cpanel-port"
@@ -320,8 +298,8 @@ const confirmDelete = () => {
 
                 </div>
 
-                <VhField label="Database SSL Mode" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Database SSL Mode" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <Select v-model="store.item.sslmode"
                             name="servers-sslmode"
                             data-testid="servers-sslmode"
@@ -332,24 +310,24 @@ const confirmDelete = () => {
 
                 <div v-if="store.item.sslmode && store.item.sslmode !== 'disable'">
 
-                    <VhField label="SSL Key Path" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="SSL Key Path" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-ssl_key_path"
                                    data-testid="servers-ssl_key_path"
                                    v-model="store.item.meta.ssl_key_path"/>
                     </VhField>
 
-                    <VhField label="SSL Cert Path" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="SSL Cert Path" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-cert_path"
                                    data-testid="servers-cert_path"
                                    v-model="store.item.meta.cert_path"/>
                     </VhField>
 
-                    <VhField label="SSL CA Path" class="mb-2" labelClass="text-xs mb-2"
-                             valueClass="col-12">
+                    <VhField label="SSL CA Path" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                             valueClass="col-12 md:col-9">
                         <InputText class="w-full p-inputtext-sm"
                                    name="servers-ssl_ca_path"
                                    data-testid="servers-ssl_ca_path"
@@ -358,8 +336,8 @@ const confirmDelete = () => {
 
                 </div>
 
-                <VhField label="Is Active" class="mb-2" labelClass="text-xs mb-2"
-                         valueClass="col-12">
+                <VhField label="Is Active" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
                     <div class="field-radiobutton">
                         <RadioButton name="servers-is_active"
                                      :value="1"
