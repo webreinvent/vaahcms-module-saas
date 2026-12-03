@@ -160,14 +160,16 @@ app.component('ToggleSwitch', ToggleSwitch);
 app.component('Toast', Toast);
 //-------------/OpenVue Use
 
-// Text selected in the search boxes (and other fields) otherwise falls back to
-// the browser's default blue highlight, which clashes with the dark admin
-// theme. Injected as a plain unlayered <style> because OpenVue's theme `css`
-// override strips `::selection` rules.
+// Plain unlayered <style> overrides. OpenVue's theme `css` override strips
+// `::selection` rules, so the neutral text-selection color must be injected
+// here. Unlayered rules also reliably win over the layered `p-button-sm`
+// sizing, so the panel-header Create/Sync buttons are forced to the admin
+// control height/font to match the core "User" list.
 const selectionStyle = document.createElement('style');
 selectionStyle.textContent =
     '#appSaas ::selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
-    '#appSaas ::-moz-selection { background: rgba(255,255,255,0.22); color: inherit; }';
+    '#appSaas ::-moz-selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
+    '#appSaas .saas-panel-action { height: 2.5714rem; font-size: 1rem; }';
 document.head.appendChild(selectionStyle);
 
 app.mount('#appSaas')

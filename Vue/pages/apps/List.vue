@@ -60,22 +60,21 @@ onMounted(async () => {
                 </template>
 
                 <template #icons>
+                    <InputGroup>
+                        <Button class="p-button-sm saas-panel-action vaah-btn-primary"
+                                icon="pi pi-plus mr-1"
+                                label="Create"
+                                data-testid="apps-list-create"
+                                @click="store.toForm()">
+                        </Button>
 
-                    <Button class="p-button-sm"
-                            icon="pi pi-plus mr-1"
-                            label="Create"
-                            data-testid="apps-list-create"
-                            @click="store.toForm()">
-                    </Button>
-
-                    <Button class="p-button-sm"
-                            icon="pi pi-sync mr-1"
-                            label="Sync"
-                            data-testid="apps-list-sync"
-                            :loading="store.form.is_button_loading"
-                            @click="store.sync()">
-                    </Button>
-
+                        <Button class="p-button-sm saas-panel-action"
+                                icon="pi pi-sync"
+                                data-testid="apps-list-sync"
+                                :loading="store.form.is_button_loading"
+                                @click="store.sync()">
+                        </Button>
+                    </InputGroup>
                 </template>
 
                 <Actions/>
