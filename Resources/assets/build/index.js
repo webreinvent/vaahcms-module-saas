@@ -6928,4 +6928,4 @@ d0.version="2.31.0";a00(y1);d0.fn=Z;d0.min=Q10;d0.max=J10;d0.now=Z10;d0.utc=St;d
 #appSaas ::-moz-selection { background: rgba(255,255,255,0.22); color: inherit; }
 #appSaas .saas-panel-action { height: 2.5714rem; font-size: 1rem; }
 #appSaas .saas-form-actions .p-button { height: 2.5714rem; font-size: 1rem; }
-#appSaas .p-inputnumber { padding: 0; }`;document.head.appendChild(C5);_0.mount("#appSaas")});export default Ri0();
+#appSaas .p-inputnumber, #appSaas .p-autocomplete { padding: 0; }`;document.head.appendChild(C5);_0.mount("#appSaas")});export default Ri0();
