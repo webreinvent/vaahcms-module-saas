@@ -1,0 +1,231 @@
+<script setup>
+import {onMounted, ref} from "vue";
+import {useRoute} from 'vue-router';
+
+import {useAppStore} from '../../stores/store-apps'
+import {vaah} from '../../vaahvue/pinia/vaah'
+import {localTimeShortFormat} from '../../utils'
+
+import VhViewRow from '../../vaahvue/vue-three/primeflex/VhViewRow.vue';
+
+const store = useAppStore();
+const route = useRoute();
+const useVaah = vaah();
+
+defineOptions({
+    inheritAttrs: false
+});
+
+onMounted(async () => {
+
+    /**
+     * If record id is not set in url then
+     * redirect user to list view
+     */
+    if (route.params && !route.params.id) {
+        store.toList();
+        return false;
+    }
+
+    /**
+     * Fetch the record from the database.
+     * On the tenants view the tenants list comes
+     * together with the record.
+     */
+    if (route.name === 'apps.tenants') {
+        store.getItem(route.params.id);
+        await store.getItemTenants();
+    } else if (!store.item || Object.keys(store.item).length < 1) {
+        await store.getItem(route.params.id);
+    }
+});
+
+//--------tenants search
+const search_tenants = ref(null);
+
+watch(search_tenants, (value) => {
+    store.app_tenants_q = value || null;
+    store.app_tenants_page = 1;
+    store.getItemTenants();
+});
+//--------/tenants search
+
+const confirmDelete = () => {
+    useVaah.confirmDialogDelete(() => {
+        store.deleteItem();
+    });
+};
+
+</script>
+<template>
+
+    <div class="col-12">
+
+        <Panel v-if="store && store.item && route.name === 'apps.tenants'" class="is-small mb-3">
+
+            <template class="p-1" #header>
+
+                <div class="flex flex-row py-1">
+                    <div class="p-panel-title">
+                        <span>Tenants of {{ store.item.name }}</span>
+                        <Badge v-if="store.app_tenants && store.app_tenants.total > 0"
+                               class="ml-2"
+                               :value="store.app_tenants.total">
+                        </Badge>
+                    </div>
+                </div>
+
+            </template>
+
+            <template #icons>
+
+                <div class="p-inputgroup">
+                    <InputText v-model="search_tenants"
+                               class="p-inputtext-sm"
+                               data-testid="apps-tenants-search"
+                               placeholder="Search tenants" />
+                </div>
+
+            </template>
+
+            <div class="p-2">
+
+                <DataTable v-if="store.app_tenants"
+                           :value="store.app_tenants.data"
+                           dataKey="id"
+                           class="p-datatable-sm"
+                           stripedRows
+                           responsiveLayout="scroll">
+
+                    <Column field="name" header="Name">
+                    </Column>
+
+                    <Column field="slug" header="Slug">
+                    </Column>
+
+                    <Column field="is_active" header="Is Active"
+                            style="width:120px;">
+                        <template #body="prop">
+                            <Tag v-if="(prop.data.pivot_is_active !== null
+                                       ? prop.data.pivot_is_active
+                                       : prop.data.is_active) === 1"
+                                 value="Yes"
+                                 severity="success"></Tag>
+                            <Tag v-else
+                                 value="No"
+                                 severity="danger"></Tag>
+                        </template>
+                    </Column>
+
+                    <template #empty>
+                        <div class="p-3 text-center text-muted">
+                            No tenants found.
+                        </div>
+                    </template>
+
+                </DataTable>
+
+                <Paginator v-if="store.app_tenants"
+                           :rows="20"
+                           :totalRecords="store.app_tenants.total"
+                           @page="store.paginateItemTenants($event)"
+                           class="bg-white-alpha-0 py-2"
+                           template="PrevPageLink PageLinks NextPageLink"
+                           :pt="{ root: 'p-0 pt-1'}"
+                >
+                </Paginator>
+
+            </div>
+
+        </Panel>
+
+    </div>
+
+    <div class="col-6">
+
+        <Panel v-if="store && store.item" class="is-small">
+
+            <template class="p-1" #header>
+
+                <div class="flex flex-row py-1">
+                    <div class="p-panel-title">
+                        <span>
+                            Details
+                        </span>
+                    </div>
+                </div>
+
+            </template>
+
+            <div class="p-2">
+
+                <table class="w-full">
+                    <tbody>
+                    <VhViewRow label="id" :value="store.item.id" can_copy/>
+                    <VhViewRow label="app_type" :value="store.item.app_type"/>
+                    <VhViewRow label="name" :value="store.item.name"/>
+                    <VhViewRow label="slug" :value="store.item.slug" can_copy/>
+                    <VhViewRow label="relative_path" :value="store.item.relative_path"/>
+                    <VhViewRow label="migration_path" :value="store.item.migration_path"/>
+                    <VhViewRow label="seed_class" :value="store.item.seed_class"/>
+                    <VhViewRow label="sample_data_class" :value="store.item.sample_data_class"/>
+                    <VhViewRow label="excerpt" :value="store.item.excerpt"/>
+                    <VhViewRow label="is_active" type="yes-no" :value="store.item.is_active"/>
+                    <VhViewRow label="updated_at" :value="localTimeShortFormat(store.item.updated_at)"/>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </Panel>
+
+    </div>
+
+    <div class="col-3">
+
+        <Panel v-if="store && store.item" class="is-small">
+
+            <template class="p-1" #header>
+
+                <div class="flex flex-row">
+                    <div class="p-panel-title">
+                        #{{ store.item.id }}
+                    </div>
+                </div>
+
+            </template>
+
+            <template #icons>
+
+                <div class="p-inputgroup">
+
+                    <Button class="p-button-sm"
+                            icon="pi pi-pencil"
+                            data-testid="apps-view-to-edit"
+                            v-tooltip.top="'Update'"
+                            @click="store.toEdit(store.item)"/>
+
+                    <Button class="p-button-sm p-button-danger"
+                            icon="pi pi-trash"
+                            data-testid="apps-view-delete"
+                            v-tooltip.top="'Delete'"
+                            @click="confirmDelete()"/>
+
+                    <Button class="p-button-sm p-button-primary"
+                            icon="pi pi-times"
+                            data-testid="apps-view-to-list"
+                            v-tooltip.top="'Back to list'"
+                            @click="store.toList()"/>
+                </div>
+
+            </template>
+
+            <div class="py-2 text-muted text-sm">
+                App record details
+            </div>
+
+        </Panel>
+
+    </div>
+
+</template>
