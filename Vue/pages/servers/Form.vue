@@ -96,7 +96,7 @@ const confirmDelete = () => {
 
             <template #icons>
 
-                <div class="p-inputgroup">
+                <InputGroup class="saas-form-actions">
 
                     <Button label="Save"
                             class="p-button-sm"
@@ -165,7 +165,7 @@ const confirmDelete = () => {
                             data-testid="servers-to-list"
                             @click="store.toList()">
                     </Button>
-                </div>
+                </InputGroup>
 
             </template>
 

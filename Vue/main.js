@@ -169,7 +169,8 @@ const selectionStyle = document.createElement('style');
 selectionStyle.textContent =
     '#appSaas ::selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
     '#appSaas ::-moz-selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
-    '#appSaas .saas-panel-action { height: 2.5714rem; font-size: 1rem; }';
+    '#appSaas .saas-panel-action { height: 2.5714rem; font-size: 1rem; }\n' +
+    '#appSaas .saas-form-actions .p-button { height: 2.5714rem; font-size: 1rem; }';
 document.head.appendChild(selectionStyle);
 
 app.mount('#appSaas')
