@@ -47,8 +47,10 @@ const store = useTenantAppStore();
             </div>
             <!--/left-->
 
-            <!--right: search / filters / reset-->
-            <div class="flex align-items-center gap-2">
+            <!--right: search cluster — one connected group (input + search +
+                 Filters + Reset flush), like the core User registrations toolbar-->
+            <div class="flex flex-wrap align-items-center gap-2"
+                 style="margin-left: auto;">
 
                 <Select v-model="store.query.search_by"
                         @change="store.setFilter()"
@@ -59,35 +61,32 @@ const store = useTenantAppStore();
                     <option value="name">Name</option>
                 </Select>
 
-                <div class="p-inputgroup"
-                     style="width: 240px;">
+                <InputGroup class="w-full saas-list-search"
+                            style="flex: 1 1 340px; min-width: 320px; max-width: 520px;">
                     <InputText v-model="store.query.q"
-                               class="p-inputtext-sm"
+                               class="p-inputtext-sm w-full"
                                @keyup.enter="store.delayedSearch()"
                                data-testid="tenantapps-actions-search"
                                placeholder="Search"/>
                     <Button @click="store.delayedSearch()"
                             data-testid="tenantapps-actions-search-button"
                             icon="pi pi-search"
+                            class="p-button-sm"/>
+                    <Button type="button"
+                            v-if="store.isViewLarge()"
                             class="p-button-sm"
-                    />
-                </div>
-
-                <Button type="button"
-                        v-if="store.isViewLarge()"
-                        class="p-button-sm"
-                        data-testid="tenantapps-actions-show-filters"
-                        @click="store.show_filters = true">
-                    Filters
-                </Button>
-
-                <Button type="button"
-                        v-if="store.isViewLarge()"
-                        icon="pi pi-filter-slash"
-                        data-testid="tenantapps-actions-reset-filters"
-                        class="p-button-sm"
-                        label="Reset"
-                        @click="store.resetQuery()" />
+                            data-testid="tenantapps-actions-show-filters"
+                            @click="store.show_filters = true">
+                        Filters
+                    </Button>
+                    <Button type="button"
+                            v-if="store.isViewLarge()"
+                            icon="pi pi-filter-slash"
+                            data-testid="tenantapps-actions-reset-filters"
+                            class="p-button-sm"
+                            label="Reset"
+                            @click="store.resetQuery()"/>
+                </InputGroup>
             </div>
             <!--/right-->
 
@@ -109,8 +108,25 @@ const store = useTenantAppStore();
     height: 2.5714rem;
 }
 
+/* inside the connected group: the field grows, the buttons keep their
+   width, and the input shrinks to fit so no button is clipped */
+:deep(.p-inputgroup .p-inputtext) {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+:deep(.p-inputgroup .p-button) {
+    flex: 0 0 auto;
+}
+
 :deep(.p-button.p-button-icon-only) {
     width: 2.5714rem;
     min-width: 2.5714rem;
+}
+
+/* the icon-only search button's `p-button-sm` shrinks the glyph to ~12px,
+   where the thin magnifier is barely visible; restore it to the base size. */
+:deep(.p-button-icon-only .p-button-icon) {
+    font-size: 1rem;
 }
 </style>

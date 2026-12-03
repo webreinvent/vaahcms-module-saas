@@ -20,6 +20,7 @@ import DialogService from 'openvue/dialogservice';
 import Divider from 'openvue/divider';
 import Drawer from 'openvue/drawer';
 import InputText from 'openvue/inputtext';
+import InputGroup from 'openvue/inputgroup';
 import InputNumber from 'openvue/inputnumber';
 import Menu from 'openvue/menu';
 import Menubar from 'openvue/menubar';
@@ -144,6 +145,7 @@ app.component('Divider', Divider);
 app.component('Drawer', Drawer);
 app.component('InputNumber', InputNumber);
 app.component('InputText', InputText);
+app.component('InputGroup', InputGroup);
 app.component('Menu', Menu);
 app.component('Menubar', Menubar);
 app.component('Message', Message);
@@ -157,6 +159,16 @@ app.component('Textarea', Textarea);
 app.component('ToggleSwitch', ToggleSwitch);
 app.component('Toast', Toast);
 //-------------/OpenVue Use
+
+// Text selected in the search boxes (and other fields) otherwise falls back to
+// the browser's default blue highlight, which clashes with the dark admin
+// theme. Injected as a plain unlayered <style> because OpenVue's theme `css`
+// override strips `::selection` rules.
+const selectionStyle = document.createElement('style');
+selectionStyle.textContent =
+    '#appSaas ::selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
+    '#appSaas ::-moz-selection { background: rgba(255,255,255,0.22); color: inherit; }';
+document.head.appendChild(selectionStyle);
 
 app.mount('#appSaas')
 
