@@ -1,34 +1,15 @@
-let routes=[];
-let routes_list=[];
+let routes = [];
 
+import dashboard from "./vue-routes-dashboard";
+import tenants from "./vue-routes-tenants";
+import tenantapps from "./vue-routes-tenantapps";
+import apps from "./vue-routes-apps";
+import servers from "./vue-routes-servers";
 
-//----------Middleware
-import GetAssets from './middleware/GetAssets'
-//----------Middleware
-
-
-/*
-|--------------------------------------------------------------------------
-| Admin Routes
-|--------------------------------------------------------------------------
-*/
-
-import Backend from './../layouts/Backend'
-import Index from './../pages/dashboard/Index'
-
-import routes_tenants  from './routes-tenants'
-import routes_tenantapps  from './routes-tenantapps'
-import routes_server  from './routes-servers'
-import routes_apps  from './routes-apps'
-
-
-routes = routes.concat(routes, routes_tenants, routes_server, routes_apps, routes_tenantapps);
-
-/*
-|--------------------------------------------------------------------------
-| Content Types Routes
-|--------------------------------------------------------------------------
-*/
-
+routes = routes.concat(dashboard);
+routes = routes.concat(tenants);
+routes = routes.concat(tenantapps);
+routes = routes.concat(apps);
+routes = routes.concat(servers);
 
 export default routes;
