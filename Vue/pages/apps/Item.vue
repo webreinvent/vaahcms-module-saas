@@ -68,9 +68,9 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div class="col-12">
+    <div class="col-12" v-if="route.name === 'apps.tenants'">
 
-        <Panel v-if="store && store.item && route.name === 'apps.tenants'" class="is-small mb-3">
+        <Panel v-if="store && store.item" class="is-small mb-3">
 
             <template class="p-1" #header>
 
@@ -156,12 +156,53 @@ const confirmDelete = () => {
 
             <template class="p-1" #header>
 
-                <div class="flex flex-row py-1">
+                <div class="flex flex-row align-items-center py-1">
                     <div class="p-panel-title">
                         <span>
-                            Details
+                            {{ store.item.name || 'Details' }}
                         </span>
                     </div>
+                    <div class="p-panel-title ml-2 text-muted text-sm">
+                        #{{ store.item.id }}
+                    </div>
+                </div>
+
+            </template>
+
+            <template #icons>
+
+                <div class="p-inputgroup">
+
+                    <Button class="p-button-sm"
+                            icon="pi pi-pencil"
+                            data-testid="apps-view-to-edit"
+                            v-tooltip.top="'Update'"
+                            @click="store.toEdit(store.item)"/>
+
+                    <!--item_menu-->
+                    <Button type="button"
+                            class="p-button-sm"
+                            icon="pi pi-angle-down"
+                            data-testid="apps-view-menu"
+                            @click="toggleItemMenu"
+                            aria-haspopup="true"/>
+
+                    <Menu ref="item_menu_state"
+                          :model="store.item_menu_list"
+                          :popup="true"/>
+                    <!--/item_menu-->
+
+                    <Button class="p-button-sm p-button-danger"
+                            icon="pi pi-trash"
+                            data-testid="apps-view-delete"
+                            v-tooltip.top="'Delete'"
+                            @click="confirmDelete()"/>
+
+                    <Button class="p-button-sm p-button-primary"
+                            icon="pi pi-times"
+                            data-testid="apps-view-to-list"
+                            v-tooltip.top="'Back to list'"
+                            @click="store.toList()"/>
                 </div>
 
             </template>
@@ -207,66 +248,6 @@ const confirmDelete = () => {
                     </tbody>
                 </table>
 
-            </div>
-
-        </Panel>
-
-    </div>
-
-    <div class="col-3">
-
-        <Panel v-if="store && store.item" class="is-small">
-
-            <template class="p-1" #header>
-
-                <div class="flex flex-row">
-                    <div class="p-panel-title">
-                        #{{ store.item.id }}
-                    </div>
-                </div>
-
-            </template>
-
-            <template #icons>
-
-                <div class="p-inputgroup">
-
-                    <Button class="p-button-sm"
-                            icon="pi pi-pencil"
-                            data-testid="apps-view-to-edit"
-                            v-tooltip.top="'Update'"
-                            @click="store.toEdit(store.item)"/>
-
-                    <!--item_menu-->
-                    <Button type="button"
-                            class="p-button-sm"
-                            icon="pi pi-angle-down"
-                            data-testid="apps-view-menu"
-                            @click="toggleItemMenu"
-                            aria-haspopup="true"/>
-
-                    <Menu ref="item_menu_state"
-                          :model="store.item_menu_list"
-                          :popup="true"/>
-                    <!--/item_menu-->
-
-                    <Button class="p-button-sm p-button-danger"
-                            icon="pi pi-trash"
-                            data-testid="apps-view-delete"
-                            v-tooltip.top="'Delete'"
-                            @click="confirmDelete()"/>
-
-                    <Button class="p-button-sm p-button-primary"
-                            icon="pi pi-times"
-                            data-testid="apps-view-to-list"
-                            v-tooltip.top="'Back to list'"
-                            @click="store.toList()"/>
-                </div>
-
-            </template>
-
-            <div class="py-2 text-muted text-sm">
-                App record details
             </div>
 
         </Panel>

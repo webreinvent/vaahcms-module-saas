@@ -59,67 +59,13 @@ const confirmDelete = () => {
 
             <template class="p-1" #header>
 
-                <div class="flex flex-row py-1">
+                <div class="flex flex-row align-items-center py-1">
                     <div class="p-panel-title">
                         <span>
-                            Details
+                            {{ store.item.name || 'Details' }}
                         </span>
                     </div>
-                </div>
-
-            </template>
-
-            <div class="p-2">
-
-                <Message severity="error"
-                         class="p-container-message mb-2"
-                         :closable="false"
-                         icon="pi pi-trash"
-                         v-if="store.item.deleted_at">
-
-                    <div class="flex align-items-center justify-content-between">
-
-                        <div>
-                            Deleted {{ store.item.deleted_at }}
-                        </div>
-
-                        <div class="ml-3">
-                            <Button label="Restore"
-                                    class="p-button-sm"
-                                    data-testid="tenantapps-view-restore"
-                                    @click="store.itemBulkAction('bulk-restore')"/>
-                        </div>
-
-                    </div>
-
-                </Message>
-
-                <table class="w-full">
-                    <tbody>
-                    <VhViewRow label="id" :value="store.item.id" can_copy/>
-                    <VhViewRow label="tenant" :value="store.item.tenant && store.item.tenant.name ? store.item.tenant.name : null"/>
-                    <VhViewRow label="app" :value="store.item.app && store.item.app.name ? store.item.app.name : null"/>
-                    <VhViewRow label="name" :value="store.item.name"/>
-                    <VhViewRow label="slug" :value="store.item.slug" can_copy/>
-                    <VhViewRow label="is_active" type="yes-no" :value="store.item.is_active"/>
-                    <VhViewRow label="updated_at" :value="localTimeShortFormat(store.item.updated_at)"/>
-                    </tbody>
-                </table>
-
-            </div>
-
-        </Panel>
-
-    </div>
-
-    <div class="col-3">
-
-        <Panel v-if="store && store.item" class="is-small">
-
-            <template class="p-1" #header>
-
-                <div class="flex flex-row">
-                    <div class="p-panel-title">
+                    <div class="p-panel-title ml-2 text-muted text-sm">
                         #{{ store.item.id }}
                     </div>
                 </div>
@@ -164,8 +110,43 @@ const confirmDelete = () => {
 
             </template>
 
-            <div class="py-2 text-muted text-sm">
-                Tenant App record details
+            <div class="p-2">
+
+                <Message severity="error"
+                         class="p-container-message mb-2"
+                         :closable="false"
+                         icon="pi pi-trash"
+                         v-if="store.item.deleted_at">
+
+                    <div class="flex align-items-center justify-content-between">
+
+                        <div>
+                            Deleted {{ store.item.deleted_at }}
+                        </div>
+
+                        <div class="ml-3">
+                            <Button label="Restore"
+                                    class="p-button-sm"
+                                    data-testid="tenantapps-view-restore"
+                                    @click="store.itemBulkAction('bulk-restore')"/>
+                        </div>
+
+                    </div>
+
+                </Message>
+
+                <table class="w-full">
+                    <tbody>
+                    <VhViewRow label="id" :value="store.item.id" can_copy/>
+                    <VhViewRow label="tenant" :value="store.item.tenant && store.item.tenant.name ? store.item.tenant.name : null"/>
+                    <VhViewRow label="app" :value="store.item.app && store.item.app.name ? store.item.app.name : null"/>
+                    <VhViewRow label="name" :value="store.item.name"/>
+                    <VhViewRow label="slug" :value="store.item.slug" can_copy/>
+                    <VhViewRow label="is_active" type="yes-no" :value="store.item.is_active"/>
+                    <VhViewRow label="updated_at" :value="localTimeShortFormat(store.item.updated_at)"/>
+                    </tbody>
+                </table>
+
             </div>
 
         </Panel>

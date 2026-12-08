@@ -62,7 +62,7 @@ const confirmDelete = () => {
                 <div class="flex flex-row align-items-center py-1">
                     <div class="p-panel-title">
                         <span>
-                            {{ store.item.name }}
+                            {{ store.item.name || 'Details' }}
                         </span>
                     </div>
                     <div class="p-panel-title ml-2 text-muted text-sm">
