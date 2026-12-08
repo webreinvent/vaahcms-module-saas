@@ -50,6 +50,20 @@ const confirmDelete = () => {
     store.confirmDeleteItem();
 };
 
+/**
+ * Render a raw item value: datetime strings are shown in local
+ * short format, everything else as-is.
+ */
+const formatValue = (value) => {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[T ]/.test(value)) {
+        return localTimeShortFormat(value);
+    }
+    return value;
+};
+
 </script>
 <template>
 
@@ -135,20 +149,39 @@ const confirmDelete = () => {
 
                 </Message>
 
+                <!--
+                    Every field the API returns is rendered (matching the
+                    reference View page, which iterates the whole item).
+                    Nested objects (server, meta, *_user relations) and the
+                    raw *_by foreign keys are skipped; *_user objects render
+                    as user buttons.
+                -->
                 <table class="w-full">
                     <tbody>
-                    <VhViewRow label="id" :value="store.item.id" can_copy/>
-                    <VhViewRow label="name" :value="store.item.name"/>
-                    <VhViewRow label="slug" :value="store.item.slug" can_copy/>
-                    <VhViewRow label="path" :value="store.item.path"/>
-                    <VhViewRow label="domain" :value="store.item.domain"/>
-                    <VhViewRow label="sub_domain" :value="store.item.sub_domain"/>
-                    <VhViewRow label="database_name" :value="store.item.database_name"/>
-                    <VhViewRow label="database_username" :value="store.item.database_username"/>
-                    <VhViewRow label="database_sslmode" :value="store.item.database_sslmode"/>
-                    <VhViewRow label="is_active" type="yes-no" :value="store.item.is_active"/>
-                    <VhViewRow label="notes" :value="store.item.notes"/>
-                    <VhViewRow label="updated_at" :value="localTimeShortFormat(store.item.updated_at)"/>
+                    <template v-for="(value, column) in store.item">
+
+                        <template v-if="column === 'name' || column === 'server' || column === 'meta'
+                            || column === 'created_by' || column === 'updated_by' || column === 'deleted_by'">
+                        </template>
+
+                        <template v-else-if="column === 'id' || column === 'uuid' || column === 'slug'">
+                            <VhViewRow :label="column" :value="value" can_copy/>
+                        </template>
+
+                        <template v-else-if="(column === 'created_by_user' || column === 'updated_by_user'
+                            || column === 'deleted_by_user') && typeof value === 'object' && value !== null">
+                            <VhViewRow :label="column" :value="value" type="user"/>
+                        </template>
+
+                        <template v-else-if="column === 'is_active'">
+                            <VhViewRow :label="column" :value="value" type="yes-no"/>
+                        </template>
+
+                        <template v-else>
+                            <VhViewRow :label="column" :value="formatValue(value)"/>
+                        </template>
+
+                    </template>
                     </tbody>
                 </table>
 
