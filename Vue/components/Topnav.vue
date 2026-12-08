@@ -8,14 +8,9 @@ const height = ref(window.innerHeight)
 
 const items = ref([
     {
-        label: 'Dashboard',
-        icon: 'pi pi-th-large',
-        to: '/dashboard'
-    },
-    {
         label: 'Tenants',
         icon: 'pi pi-globe',
-        to: '/'
+        to: '/tenants'
     },
     {
         label: "Tenant's Apps",
@@ -36,12 +31,7 @@ const items = ref([
 
 const route = useRoute();
 
-// "Tenants" is the app root ('/'), so RouterLink's descendant-active match would
-// flag it on every page. Compute the active item explicitly instead.
 const isActive = (item) => {
-    if (item.to === '/') {
-        return route.path === '/' || (typeof route.name === 'string' && route.name.startsWith('tenants.'));
-    }
     return route.path === item.to || route.path.startsWith(item.to + '/');
 };
 
