@@ -50,6 +50,20 @@ const confirmDelete = () => {
     store.confirmDeleteItem();
 };
 
+/**
+ * Render a raw item value: datetime strings are shown in local
+ * short format, everything else as-is.
+ */
+const formatValue = (value) => {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[T ]/.test(value)) {
+        return localTimeShortFormat(value);
+    }
+    return value;
+};
+
 </script>
 <template>
 
@@ -135,15 +149,121 @@ const confirmDelete = () => {
 
                 </Message>
 
+                <!--
+                    Tenant / app cross-data, matching the reference View
+                    page (Tenant Name, Server, Database state flags,
+                    Created By, App version, change-status button, ...).
+                -->
                 <table class="w-full">
                     <tbody>
-                    <VhViewRow label="id" :value="store.item.id" can_copy/>
-                    <VhViewRow label="tenant" :value="store.item.tenant && store.item.tenant.name ? store.item.tenant.name : null"/>
-                    <VhViewRow label="app" :value="store.item.app && store.item.app.name ? store.item.app.name : null"/>
-                    <VhViewRow label="name" :value="store.item.name"/>
-                    <VhViewRow label="slug" :value="store.item.slug" can_copy/>
-                    <VhViewRow label="is_active" type="yes-no" :value="store.item.is_active"/>
-                    <VhViewRow label="updated_at" :value="localTimeShortFormat(store.item.updated_at)"/>
+
+                    <VhViewRow label="tenant name"
+                               :value="store.item.tenant && store.item.tenant.name ? store.item.tenant.name : ''"/>
+
+                    <tr>
+                        <td style="width: 150px"><b>Is Tenant Active</b></td>
+                        <td colspan="2">
+                            <Tag v-if="store.item.tenant && store.item.tenant.is_active === 1"
+                                 value="Yes" severity="success"/>
+                            <Tag v-else value="No" severity="danger"/>
+                        </td>
+                    </tr>
+
+                    <VhViewRow label="server"
+                               :value="store.item.tenant && store.item.tenant.server && store.item.tenant.server.name ? store.item.tenant.server.name : ''"
+                               can_copy/>
+
+                    <tr>
+                        <td style="width: 150px"><b>Is Server Active</b></td>
+                        <td colspan="2">
+                            <Tag v-if="store.item.tenant && store.item.tenant.server && store.item.tenant.server.is_active === 1"
+                                 value="Yes" severity="success"/>
+                            <Tag v-else value="No" severity="danger"/>
+                        </td>
+                    </tr>
+
+                    <VhViewRow label="database"
+                               :value="store.item.tenant ? store.item.tenant.database_name : ''"
+                               can_copy/>
+
+                    <VhViewRow label="database username"
+                               :value="store.item.tenant ? store.item.tenant.database_username : ''"
+                               can_copy/>
+
+                    <tr>
+                        <td style="width: 150px"><b>Database Created</b></td>
+                        <td colspan="2">
+                            <Tag v-if="store.item.tenant && store.item.tenant.is_database_created_at"
+                                 value="Yes" severity="success"/>
+                            <Tag v-else value="No" severity="danger"/>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="width: 150px"><b>Database User Created</b></td>
+                        <td colspan="2">
+                            <Tag v-if="store.item.tenant && store.item.tenant.is_database_user_created_at"
+                                 value="Yes" severity="success"/>
+                            <Tag v-else value="No" severity="danger"/>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="width: 150px"><b>User Assigned To Database</b></td>
+                        <td colspan="2">
+                            <Tag v-if="store.item.tenant && store.item.tenant.is_database_user_assigned_at"
+                                 value="Yes" severity="success"/>
+                            <Tag v-else value="No" severity="danger"/>
+                        </td>
+                    </tr>
+
+                    <VhViewRow label="created by"
+                               :value="store.item.tenant ? store.item.tenant.created_by_user : null"
+                               type="user"/>
+
+                    <VhViewRow label="created at"
+                               :value="store.item.tenant ? formatValue(store.item.tenant.created_at) : ''"/>
+
+                    <VhViewRow label="app name"
+                               :value="store.item.app ? store.item.app.name : ''"/>
+
+                    <VhViewRow label="app slug"
+                               :value="store.item.app ? store.item.app.slug : ''"
+                               can_copy/>
+
+                    <tr>
+                        <td style="width: 150px"><b>Installed Vs Current</b></td>
+                        <td colspan="2">
+                            <Tag v-if="store.item.app && store.item.app.version_number > store.item.version_number"
+                                 :value="store.item.version + ' / ' + store.item.app.version"
+                                 severity="danger"/>
+                            <Tag v-else
+                                 :value="store.item.version + ' / ' + (store.item.app ? store.item.app.version : '')"/>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="width: 150px"><b>Is Active</b></td>
+                        <td colspan="2">
+                            <Button class="p-button-sm"
+                                    :class="store.item.is_active === 1 ? 'p-button-success' : 'p-button-danger'"
+                                    data-testid="tenantapps-view-change-status"
+                                    v-tooltip.top="'Change Status'"
+                                    @click="store.changeStatus(store.item.id)">
+                                {{ store.item.is_active === 1 ? 'Yes' : 'No' }}
+                            </Button>
+                        </td>
+                    </tr>
+
+                    <VhViewRow label="last migrated"
+                               :value="formatValue(store.item.last_migrated_at)"/>
+
+                    <VhViewRow label="last seeded"
+                               :value="formatValue(store.item.last_seeded_at)"/>
+
+                    <VhViewRow label="notes"
+                               :value="store.item.notes"/>
+
                     </tbody>
                 </table>
 

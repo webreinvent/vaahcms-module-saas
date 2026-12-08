@@ -65,6 +65,20 @@ const confirmDelete = () => {
     store.confirmDeleteItem();
 };
 
+/**
+ * Render a raw item value: datetime strings are shown in local
+ * short format, everything else as-is.
+ */
+const formatValue = (value) => {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[T ]/.test(value)) {
+        return localTimeShortFormat(value);
+    }
+    return value;
+};
+
 </script>
 <template>
 
@@ -232,19 +246,48 @@ const confirmDelete = () => {
 
                 </Message>
 
+                <!--
+                    Every field the API returns is rendered (matching the
+                    reference View page, which iterates the whole item).
+                    Tenant counters render as tags, as in the reference.
+                -->
                 <table class="w-full">
                     <tbody>
-                    <VhViewRow label="id" :value="store.item.id" can_copy/>
-                    <VhViewRow label="app_type" :value="store.item.app_type"/>
-                    <VhViewRow label="name" :value="store.item.name"/>
-                    <VhViewRow label="slug" :value="store.item.slug" can_copy/>
-                    <VhViewRow label="relative_path" :value="store.item.relative_path"/>
-                    <VhViewRow label="migration_path" :value="store.item.migration_path"/>
-                    <VhViewRow label="seed_class" :value="store.item.seed_class"/>
-                    <VhViewRow label="sample_data_class" :value="store.item.sample_data_class"/>
-                    <VhViewRow label="excerpt" :value="store.item.excerpt"/>
-                    <VhViewRow label="is_active" type="yes-no" :value="store.item.is_active"/>
-                    <VhViewRow label="updated_at" :value="localTimeShortFormat(store.item.updated_at)"/>
+                    <template v-for="(value, column) in store.item">
+
+                        <template v-if="column === 'name' || column === 'created_by'
+                            || column === 'updated_by' || column === 'deleted_by'">
+                        </template>
+
+                        <template v-else-if="column === 'id' || column === 'uuid' || column === 'slug'">
+                            <VhViewRow :label="column" :value="value" can_copy/>
+                        </template>
+
+                        <template v-else-if="(column === 'created_by_user' || column === 'updated_by_user'
+                            || column === 'deleted_by_user') && typeof value === 'object' && value !== null">
+                            <VhViewRow :label="column" :value="value" type="user"/>
+                        </template>
+
+                        <template v-else-if="column === 'is_active'">
+                            <VhViewRow :label="column" :value="value" type="yes-no"/>
+                        </template>
+
+                        <template v-else-if="column === 'count_tenants' || column === 'count_tenants_active'">
+                            <tr>
+                                <td style="width: 150px">
+                                    <b>{{ column === 'count_tenants' ? 'Count Tenants' : 'Count Tenants Active' }}</b>
+                                </td>
+                                <td colspan="2">
+                                    <Tag :value="value"/>
+                                </td>
+                            </tr>
+                        </template>
+
+                        <template v-else>
+                            <VhViewRow :label="column" :value="formatValue(value)"/>
+                        </template>
+
+                    </template>
                     </tbody>
                 </table>
 
