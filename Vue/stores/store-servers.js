@@ -66,6 +66,7 @@ export const useServerStore = defineStore({
         bulk_action: vaah().clone(empty_bulk_action),
         view: 'large',
         list_view_width: 12,
+        item_menu_list: [],
         show_filters: false,
         selected_date: null,
         route: null,
@@ -124,7 +125,7 @@ export const useServerStore = defineStore({
         {
             this.watch_stopper = watch(route, (newVal, oldVal) =>
                 {
-                    if (this.watch_stopper && !newVal.name.includes(this.route_prefix)) {
+                    if (this.watch_stopper && (!newVal.name || !newVal.name.includes(this.route_prefix))) {
                         this.watch_stopper();
 
                         return false;
@@ -191,6 +192,7 @@ export const useServerStore = defineStore({
         {
             if (data) {
                 this.item = data;
+                this.getItemMenu();
             } else {
                 this.item = null;
                 this.$router.push({name: 'servers.index'});
@@ -383,6 +385,81 @@ export const useServerStore = defineStore({
                 this.afterBulkAction,
                 {method: 'post', params: params}
             );
+        },
+        //---------------------------------------------------------------------
+        getItemMenu()
+        {
+            let item = this.item;
+
+            let item_menu = [];
+
+            if (item && item.deleted_at) {
+                item_menu.push({
+                    label: 'Restore',
+                    icon: 'pi pi-refresh',
+                    command: () => {
+                        this.itemBulkAction('bulk-restore');
+                    }
+                });
+            }
+
+            if (item && item.id && !item.deleted_at) {
+                item_menu.push({
+                    label: 'Trash',
+                    icon: 'pi pi-times',
+                    command: () => {
+                        this.itemBulkAction('bulk-trash');
+                    }
+                });
+            }
+
+            item_menu.push({
+                label: 'Delete',
+                icon: 'pi pi-trash',
+                command: () => {
+                    this.confirmDeleteItem();
+                }
+            });
+
+            this.item_menu_list = item_menu;
+        },
+        //---------------------------------------------------------------------
+        async itemBulkAction(action)
+        {
+            if (!this.item || !this.item.id) {
+                return false;
+            }
+
+            this.form.is_button_loading = true;
+
+            let params = {
+                inputs: [this.item.id],
+                data: {},
+            };
+
+            try {
+                await saasAjax(
+                    this.ajax_url + '/actions/' + action,
+                    (data, res) => {
+                        if (data) {
+                            this.getItem(this.item.id);
+                            this.getList();
+                            this.getItemMenu();
+                        }
+                    },
+                    {method: 'post', params: params}
+                );
+            } finally {
+                this.form.is_button_loading = false;
+            }
+        },
+        //---------------------------------------------------------------------
+        confirmDeleteItem()
+        {
+            let self = this;
+            vaah().confirmDialogDelete(() => {
+                self.deleteItem();
+            });
         },
         //---------------------------------------------------------------------
         async sync() {

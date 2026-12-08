@@ -1,16 +1,14 @@
 <script setup>
-import {onMounted, ref} from "vue";
+import {onMounted, ref, watch} from "vue";
 import {useRoute} from 'vue-router';
 
 import {useAppStore} from '../../stores/store-apps'
-import {vaah} from '../../vaahvue/pinia/vaah'
 import {localTimeShortFormat} from '../../utils'
 
 import VhViewRow from '../../vaahvue/vue-three/primeflex/VhViewRow.vue';
 
 const store = useAppStore();
 const route = useRoute();
-const useVaah = vaah();
 
 defineOptions({
     inheritAttrs: false
@@ -38,6 +36,11 @@ onMounted(async () => {
     } else if (!store.item || Object.keys(store.item).length < 1) {
         await store.getItem(route.params.id);
     }
+
+    /**
+     * Build the item action menu
+     */
+    store.getItemMenu();
 });
 
 //--------tenants search
@@ -50,10 +53,16 @@ watch(search_tenants, (value) => {
 });
 //--------/tenants search
 
+//--------item menu
+const item_menu_state = ref();
+
+const toggleItemMenu = (event) => {
+    item_menu_state.value.toggle(event);
+};
+//--------/item menu
+
 const confirmDelete = () => {
-    useVaah.confirmDialogDelete(() => {
-        store.deleteItem();
-    });
+    store.confirmDeleteItem();
 };
 
 </script>
@@ -159,6 +168,29 @@ const confirmDelete = () => {
 
             <div class="p-2">
 
+                <Message severity="error"
+                         class="p-container-message mb-2"
+                         :closable="false"
+                         icon="pi pi-trash"
+                         v-if="store.item.deleted_at">
+
+                    <div class="flex align-items-center justify-content-between">
+
+                        <div>
+                            Deleted {{ store.item.deleted_at }}
+                        </div>
+
+                        <div class="ml-3">
+                            <Button label="Restore"
+                                    class="p-button-sm"
+                                    data-testid="apps-view-restore"
+                                    @click="store.itemBulkAction('bulk-restore')"/>
+                        </div>
+
+                    </div>
+
+                </Message>
+
                 <table class="w-full">
                     <tbody>
                     <VhViewRow label="id" :value="store.item.id" can_copy/>
@@ -204,6 +236,19 @@ const confirmDelete = () => {
                             data-testid="apps-view-to-edit"
                             v-tooltip.top="'Update'"
                             @click="store.toEdit(store.item)"/>
+
+                    <!--item_menu-->
+                    <Button type="button"
+                            class="p-button-sm"
+                            icon="pi pi-angle-down"
+                            data-testid="apps-view-menu"
+                            @click="toggleItemMenu"
+                            aria-haspopup="true"/>
+
+                    <Menu ref="item_menu_state"
+                          :model="store.item_menu_list"
+                          :popup="true"/>
+                    <!--/item_menu-->
 
                     <Button class="p-button-sm p-button-danger"
                             icon="pi pi-trash"
