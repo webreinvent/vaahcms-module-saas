@@ -6,7 +6,7 @@ import Item from '../pages/tenants/Item.vue'
 
 let routes_list = {
 
-    path: '',
+    path: '/tenants',
     name: 'tenants.index',
     component: List,
     props: true,

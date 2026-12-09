@@ -182,12 +182,28 @@ const confirmDelete = () => {
                                v-model="store.item.name"/>
                 </VhField>
 
-                <VhField label="Slug" class="mb-0" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                <VhField label="Slug" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
                          valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenantapps-slug"
                                data-testid="tenantapps-slug"
                                v-model="store.item.slug"/>
+                </VhField>
+
+                <!--
+                    Notes is editable only in edit mode, matching the
+                    reference module (its Edit page edited Notes; the
+                    Create page had only Name + Slug).
+                -->
+                <VhField v-if="store.item.id" label="Notes" class="mb-0"
+                         labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                         valueClass="col-12 md:col-9">
+                    <Textarea class="w-full p-inputtext-sm"
+                              name="tenantapps-notes"
+                              data-testid="tenantapps-notes"
+                              rows="3"
+                              maxlength="200"
+                              v-model="store.item.notes"/>
                 </VhField>
 
             </div>

@@ -61,13 +61,11 @@ onMounted(async () => {
 
                 <template #icons>
                     <InputGroup>
-                        <Button class="p-button-sm saas-panel-action vaah-btn-primary"
-                                icon="pi pi-plus mr-1"
-                                label="Create"
-                                data-testid="tenantapps-list-create"
-                                @click="store.toForm()">
-                        </Button>
-
+                        <!--
+                            Tenant's apps arrive from Sync (the tenant + app
+                            combination is created by the sync action),
+                            matching the reference module: no Create button.
+                        -->
                         <Button class="p-button-sm saas-panel-action"
                                 icon="pi pi-sync"
                                 data-testid="tenantapps-list-sync"

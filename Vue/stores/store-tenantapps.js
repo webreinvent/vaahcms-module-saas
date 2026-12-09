@@ -48,6 +48,7 @@ export const useTenantAppStore = defineStore({
         bulk_action: vaah().clone(empty_bulk_action),
         view: 'large',
         list_view_width: 12,
+        item_menu_list: [],
         show_filters: false,
         selected_date: null,
         route: null,
@@ -81,7 +82,7 @@ export const useTenantAppStore = defineStore({
                     break;
                 default:
                     this.view = 'small';
-                    this.list_view_width = 6;
+                    this.list_view_width = 7;
                     break
             }
         },
@@ -106,7 +107,7 @@ export const useTenantAppStore = defineStore({
         {
             this.watch_stopper = watch(route, (newVal, oldVal) =>
                 {
-                    if (this.watch_stopper && !newVal.name.includes(this.route_prefix)) {
+                    if (this.watch_stopper && (!newVal.name || !newVal.name.startsWith(this.route_prefix))) {
                         this.watch_stopper();
 
                         return false;
@@ -173,6 +174,7 @@ export const useTenantAppStore = defineStore({
         {
             if (data) {
                 this.item = data;
+                this.getItemMenu();
             } else {
                 this.item = null;
                 this.$router.push({name: 'tenantapps.index'});
@@ -362,6 +364,243 @@ export const useTenantAppStore = defineStore({
                 this.afterBulkAction,
                 {method: 'post', params: params}
             );
+        },
+        //---------------------------------------------------------------------
+        getItemMenu()
+        {
+            let item = this.item;
+            let tenant = item && item.tenant ? item.tenant : null;
+
+            let item_menu = [];
+
+            //---------database lifecycle actions
+            if (item && tenant) {
+
+                if (!tenant.is_database_created_at) {
+                    item_menu.push(this.databaseMenuItem('Create Database', 'pi pi-database', 'create', 'p-button-primary'));
+                }
+
+                if (!tenant.is_database_user_created_at) {
+                    item_menu.push(this.databaseMenuItem('Create Database User', 'pi pi-user', 'create-user', 'p-button-primary'));
+                }
+
+                if (tenant.is_database_created_at && !tenant.is_database_user_assigned_at) {
+                    item_menu.push(this.databaseMenuItem('Assign User To Database', 'pi pi-key', 'assign-user', 'p-button-primary'));
+                }
+
+                if (tenant.is_database_created_at) {
+                    item_menu.push(this.databaseMenuItem('Update', 'pi pi-download', 'update', 'p-button-danger'));
+                }
+
+                if (tenant.is_database_created_at && tenant.is_database_user_assigned_at) {
+                    item_menu.push(this.databaseMenuItem('Run Migration', 'pi pi-server', 'migrate', 'p-button-primary'));
+                }
+
+                if (tenant.is_database_created_at && tenant.is_database_user_assigned_at && item.last_migrated_at) {
+                    item_menu.push(this.databaseMenuItem('Run Seed', 'pi pi-bars', 'seed', 'p-button-primary'));
+                    item_menu.push(this.databaseMenuItem('Insert Sample Data', 'pi pi-file-download', 'insert-sample-data', 'p-button-primary'));
+                }
+            }
+            //---------/database lifecycle actions
+
+            //---------trash / restore / delete
+            if (item && item.deleted_at) {
+                item_menu.push({
+                    label: 'Restore',
+                    icon: 'pi pi-refresh',
+                    command: () => {
+                        this.itemBulkAction('bulk-restore');
+                    }
+                });
+            }
+
+            if (item && item.id && !item.deleted_at) {
+                item_menu.push({
+                    label: 'Trash',
+                    icon: 'pi pi-times',
+                    command: () => {
+                        this.itemBulkAction('bulk-trash');
+                    }
+                });
+            }
+
+            item_menu.push({
+                label: 'Delete',
+                icon: 'pi pi-trash',
+                command: () => {
+                    this.confirmDeleteItem();
+                }
+            });
+            //---------/trash / restore / delete
+
+            //---------dangerous database actions
+            if (item && tenant) {
+
+                if (tenant.is_database_created_at && tenant.is_database_user_assigned_at && item.last_migrated_at) {
+                    item_menu.push({separator: true});
+                    item_menu.push(this.databaseMenuItem('Migration Rollback', 'pi pi-undo', 'rollback', 'p-button-danger'));
+                    item_menu.push(this.databaseMenuItem('Wipe Data', 'pi pi-eraser', 'wipe', 'p-button-danger'));
+                }
+
+                if (tenant.is_database_user_created_at) {
+                    item_menu.push(this.databaseMenuItem('Delete Database User', 'pi pi-user-delete', 'delete-user', 'p-button-danger'));
+                }
+
+                if (tenant.is_database_created_at) {
+                    item_menu.push(this.databaseMenuItem('Delete Database', 'pi pi-database', 'delete', 'p-button-danger'));
+                }
+            }
+            //---------/dangerous database actions
+
+            this.item_menu_list = item_menu;
+        },
+        //---------------------------------------------------------------------
+        databaseMenuItem(label, icon, action, acceptClass)
+        {
+            let item = this.item;
+            let tenant = item && item.tenant ? item.tenant : {};
+            let self = this;
+
+            let info = {
+                'create': {
+                    heading: 'Create Database',
+                    message: 'Are you sure you want to create <b>' + tenant.database_name +
+                        '</b> database on <b>' + tenant.server.name + '</b> server?'
+                },
+                'create-user': {
+                    heading: 'Create Database User',
+                    message: 'Are you sure you want to give access of <b>' + tenant.database_name +
+                        '</b> database to user <b>' + tenant.database_username +
+                        '</b> on <b>' + tenant.server.name + '</b> server?'
+                },
+                'assign-user': {
+                    heading: 'Assign User To Database',
+                    message: 'Are you sure? <b>' + tenant.database_username + '</b> will be assigned to ' +
+                        '<b>' + tenant.database_name + '</b> database on <b>' + tenant.server.name + '</b> server?'
+                },
+                'update': {
+                    heading: 'Update App',
+                    message: 'Are you sure? Update will run <b>migration & seed</b> on ' +
+                        '<b>' + item.name + '</b> database?'
+                },
+                'migrate': {
+                    heading: 'Run Migration',
+                    message: 'Are you sure you want to run <b>migration</b> on ' +
+                        '<b>' + item.name + '</b> database?'
+                },
+                'seed': {
+                    heading: 'Run Seed',
+                    message: 'Are you sure you want to run <b>seeds</b> on ' +
+                        '<b>' + item.name + '</b> database?'
+                },
+                'insert-sample-data': {
+                    heading: 'Insert Sample Data',
+                    message: 'Are you sure? This will insert <b>dummy data</b> on ' +
+                        '<b>' + item.name + '</b> database?'
+                },
+                'rollback': {
+                    heading: 'Migration Rollback',
+                    message: 'Are you sure? <b>' + tenant.database_name +
+                        '</b> database on <b>' + tenant.server.name + '</b> server will be rolled back?'
+                },
+                'wipe': {
+                    heading: 'Wipe Data',
+                    message: 'Are you sure? This will drop all the tables on <b>' + item.name +
+                        '</b> database?'
+                },
+                'delete-user': {
+                    heading: 'Delete Database User',
+                    message: 'Are you sure? Database username <b>' + tenant.database_username +
+                        '</b> on <b>' + tenant.server.name + '</b> server will be deleted?'
+                },
+                'delete': {
+                    heading: 'Delete Database',
+                    message: 'Are you sure? Database <b>' + tenant.database_name +
+                        '</b> on <b>' + tenant.server.name + '</b> server will be deleted?'
+                },
+            };
+
+            return {
+                label: label,
+                icon: icon,
+                command: () => {
+                    let t = info[action] ? info[action] : {heading: label, message: 'Are you sure you want to do this action?'};
+                    vaah().confirmDialog(
+                        t.heading,
+                        t.message,
+                        () => {
+                            self.databaseAction(action);
+                        },
+                        null,
+                        acceptClass
+                    );
+                }
+            };
+        },
+        //---------------------------------------------------------------------
+        async databaseAction(action)
+        {
+            if (!action) {
+                return false;
+            }
+
+            this.form.is_button_loading = true;
+
+            let params = {};
+
+            try {
+                await saasAjax(
+                    this.ajax_url + '/item/' + this.item.id + '/database/actions/' + action,
+                    (data, res) => {
+                        if (data) {
+                            this.getItem(this.item.id);
+                            this.getList();
+                            this.getItemMenu();
+                        }
+                    },
+                    {method: 'post', params: params}
+                );
+            } finally {
+                this.form.is_button_loading = false;
+            }
+        },
+        //---------------------------------------------------------------------
+        async itemBulkAction(action)
+        {
+            if (!this.item || !this.item.id) {
+                return false;
+            }
+
+            this.form.is_button_loading = true;
+
+            let params = {
+                inputs: [this.item.id],
+                data: {},
+            };
+
+            try {
+                await saasAjax(
+                    this.ajax_url + '/actions/' + action,
+                    (data, res) => {
+                        if (data) {
+                            this.getItem(this.item.id);
+                            this.getList();
+                            this.getItemMenu();
+                        }
+                    },
+                    {method: 'post', params: params}
+                );
+            } finally {
+                this.form.is_button_loading = false;
+            }
+        },
+        //---------------------------------------------------------------------
+        confirmDeleteItem()
+        {
+            let self = this;
+            vaah().confirmDialogDelete(() => {
+                self.deleteItem();
+            });
         },
         //---------------------------------------------------------------------
         async sync() {

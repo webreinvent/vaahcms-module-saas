@@ -8,6 +8,7 @@ const store = useTenantAppStore();
 const search_by_options = [
     {label: "All", value: ""},
     {label: "Name", value: "name"},
+    {label: "App", value: "app"},
 ];
 const bulk_status_options = [
     {label: "- Select Status -", value: ""},

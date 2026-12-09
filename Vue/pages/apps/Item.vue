@@ -1,10 +1,10 @@
 <script setup>
-import {onMounted, ref} from "vue";
+import {onMounted, ref, watch} from "vue";
 import {useRoute} from 'vue-router';
 
 import {useAppStore} from '../../stores/store-apps'
-import {vaah} from '../../vaahvue/pinia/vaah'
 import {localTimeShortFormat} from '../../utils'
+import {vaah} from '../../vaahvue/pinia/vaah'
 
 import VhViewRow from '../../vaahvue/vue-three/primeflex/VhViewRow.vue';
 
@@ -30,14 +30,22 @@ onMounted(async () => {
     /**
      * Fetch the record from the database.
      * On the tenants view the tenants list comes
-     * together with the record.
+     * together with the record. getItemTenants reads
+     * item.id, so the record must be loaded first.
      */
     if (route.name === 'apps.tenants') {
-        store.getItem(route.params.id);
+        if (!store.item || Object.keys(store.item).length < 1) {
+            await store.getItem(route.params.id);
+        }
         await store.getItemTenants();
     } else if (!store.item || Object.keys(store.item).length < 1) {
         await store.getItem(route.params.id);
     }
+
+    /**
+     * Build the item action menu
+     */
+    store.getItemMenu();
 });
 
 //--------tenants search
@@ -50,18 +58,38 @@ watch(search_tenants, (value) => {
 });
 //--------/tenants search
 
-const confirmDelete = () => {
-    useVaah.confirmDialogDelete(() => {
-        store.deleteItem();
-    });
+//--------item menu
+const item_menu_state = ref();
+
+const toggleItemMenu = (event) => {
+    item_menu_state.value.toggle(event);
+};
+//--------/item menu
+
+const copyId = () => {
+    useVaah.copy(store.item.id);
+};
+
+/**
+ * Render a raw item value: datetime strings are shown in local
+ * short format, everything else as-is.
+ */
+const formatValue = (value) => {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}[T ]/.test(value)) {
+        return localTimeShortFormat(value);
+    }
+    return value;
 };
 
 </script>
 <template>
 
-    <div class="col-12">
+    <div class="col-12" v-if="route.name === 'apps.tenants'">
 
-        <Panel v-if="store && store.item && route.name === 'apps.tenants'" class="is-small mb-3">
+        <Panel v-if="store && store.item" class="is-small mb-3">
 
             <template class="p-1" #header>
 
@@ -141,55 +169,15 @@ const confirmDelete = () => {
 
     </div>
 
-    <div class="col-6">
+    <div :class="route.name === 'apps.tenants' ? 'col-12' : 'col-5'">
 
-        <Panel v-if="store && store.item" class="is-small">
-
-            <template class="p-1" #header>
-
-                <div class="flex flex-row py-1">
-                    <div class="p-panel-title">
-                        <span>
-                            Details
-                        </span>
-                    </div>
-                </div>
-
-            </template>
-
-            <div class="p-2">
-
-                <table class="w-full">
-                    <tbody>
-                    <VhViewRow label="id" :value="store.item.id" can_copy/>
-                    <VhViewRow label="app_type" :value="store.item.app_type"/>
-                    <VhViewRow label="name" :value="store.item.name"/>
-                    <VhViewRow label="slug" :value="store.item.slug" can_copy/>
-                    <VhViewRow label="relative_path" :value="store.item.relative_path"/>
-                    <VhViewRow label="migration_path" :value="store.item.migration_path"/>
-                    <VhViewRow label="seed_class" :value="store.item.seed_class"/>
-                    <VhViewRow label="sample_data_class" :value="store.item.sample_data_class"/>
-                    <VhViewRow label="excerpt" :value="store.item.excerpt"/>
-                    <VhViewRow label="is_active" type="yes-no" :value="store.item.is_active"/>
-                    <VhViewRow label="updated_at" :value="localTimeShortFormat(store.item.updated_at)"/>
-                    </tbody>
-                </table>
-
-            </div>
-
-        </Panel>
-
-    </div>
-
-    <div class="col-3">
-
-        <Panel v-if="store && store.item" class="is-small">
+        <Panel v-if="store && store.item" class="vc-dense">
 
             <template class="p-1" #header>
 
                 <div class="flex flex-row">
-                    <div class="p-panel-title">
-                        #{{ store.item.id }}
+                    <div class="font-semibold vc-text-16">
+                        {{ store.item.name || 'Details' }}
                     </div>
                 </div>
 
@@ -200,28 +188,111 @@ const confirmDelete = () => {
                 <div class="p-inputgroup">
 
                     <Button class="p-button-sm"
+                            :label="'#' + store.item.id"
+                            data-testid="apps-view-item_id"
+                            @click="copyId"/>
+
+                    <Button class="p-button-sm"
+                            label="Edit"
                             icon="pi pi-pencil"
                             data-testid="apps-view-to-edit"
-                            v-tooltip.top="'Update'"
                             @click="store.toEdit(store.item)"/>
 
-                    <Button class="p-button-sm p-button-danger"
-                            icon="pi pi-trash"
-                            data-testid="apps-view-delete"
-                            v-tooltip.top="'Delete'"
-                            @click="confirmDelete()"/>
+                    <!--item_menu-->
+                    <Button type="button"
+                            class="p-button-sm"
+                            icon="pi pi-angle-down"
+                            aria-label="Show actions menu"
+                            data-testid="apps-view-menu"
+                            @click="toggleItemMenu"
+                            aria-haspopup="true"/>
 
-                    <Button class="p-button-sm p-button-primary"
+                    <Menu ref="item_menu_state"
+                          :model="store.item_menu_list"
+                          :popup="true"/>
+                    <!--/item_menu-->
+
+                    <Button class="p-button-sm"
                             icon="pi pi-times"
+                            aria-label="Back to list"
                             data-testid="apps-view-to-list"
-                            v-tooltip.top="'Back to list'"
                             @click="store.toList()"/>
                 </div>
 
             </template>
 
-            <div class="py-2 text-muted text-sm">
-                App record details
+            <div class="mt-2">
+
+                <Message severity="error"
+                         class="p-container-message"
+                         :closable="false"
+                         icon="pi pi-trash"
+                         v-if="store.item.deleted_at">
+
+                    <div class="flex align-items-center justify-content-between">
+
+                        <div>
+                            Deleted {{ store.item.deleted_at }}
+                        </div>
+
+                        <div class="ml-3">
+                            <Button label="Restore"
+                                    class="p-button-sm"
+                                    data-testid="apps-view-restore"
+                                    @click="store.itemBulkAction('bulk-restore')"/>
+                        </div>
+
+                    </div>
+
+                </Message>
+
+                <!--
+                    Every field the API returns is rendered (matching the
+                    reference View page, which iterates the whole item).
+                    Tenant counters render as tags, as in the reference.
+                -->
+                <div class="p-datatable p-component apps-item-stripes">
+                    <table class="p-datatable-table">
+                        <tbody class="p-datatable-tbody">
+                    <template v-for="(value, column) in store.item">
+
+                        <template v-if="column === 'name' || column === 'created_by'
+                            || column === 'updated_by' || column === 'deleted_by'">
+                        </template>
+
+                        <template v-else-if="column === 'id' || column === 'uuid' || column === 'slug'">
+                            <VhViewRow :label="column" :value="value" can_copy/>
+                        </template>
+
+                        <template v-else-if="(column === 'created_by_user' || column === 'updated_by_user'
+                            || column === 'deleted_by_user') && typeof value === 'object' && value !== null">
+                            <VhViewRow :label="column" :value="value" type="user"/>
+                        </template>
+
+                        <template v-else-if="column === 'is_active'">
+                            <VhViewRow :label="column" :value="value" type="yes-no"/>
+                        </template>
+
+                        <template v-else-if="column === 'count_tenants' || column === 'count_tenants_active'">
+                            <tr>
+                                <td style="width: 150px">
+                                    <b>{{ column === 'count_tenants' ? 'Count Tenants' : 'Count Tenants Active' }}</b>
+                                </td>
+                                <td colspan="2">
+                                    <Tag :value="value"/>
+                                </td>
+                            </tr>
+                        </template>
+
+                        <template v-else>
+                            <VhViewRow :label="column" :value="formatValue(value)"/>
+                        </template>
+
+                    </template>
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
 
         </Panel>
@@ -229,3 +300,14 @@ const confirmDelete = () => {
     </div>
 
 </template>
+
+<style scoped>
+/* Local replacement for the v3 striped-row class on this hand-rolled view
+   table (same pattern as the core users Item page): the v4 striped rule
+   targets a row class only the <DataTable> component emits, so plain
+   <tr> rows are striped here, bound to the same theme token the engine
+   uses for stripedRows, identical in light and dark. */
+.apps-item-stripes :deep(tr:nth-child(odd)) {
+    background: var(--p-datatable-row-striped-background);
+}
+</style>
