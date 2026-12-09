@@ -4,11 +4,13 @@ import {useRoute} from 'vue-router';
 
 import {useAppStore} from '../../stores/store-apps'
 import {localTimeShortFormat} from '../../utils'
+import {vaah} from '../../vaahvue/pinia/vaah'
 
 import VhViewRow from '../../vaahvue/vue-three/primeflex/VhViewRow.vue';
 
 const store = useAppStore();
 const route = useRoute();
+const useVaah = vaah();
 
 defineOptions({
     inheritAttrs: false
@@ -28,10 +30,13 @@ onMounted(async () => {
     /**
      * Fetch the record from the database.
      * On the tenants view the tenants list comes
-     * together with the record.
+     * together with the record. getItemTenants reads
+     * item.id, so the record must be loaded first.
      */
     if (route.name === 'apps.tenants') {
-        store.getItem(route.params.id);
+        if (!store.item || Object.keys(store.item).length < 1) {
+            await store.getItem(route.params.id);
+        }
         await store.getItemTenants();
     } else if (!store.item || Object.keys(store.item).length < 1) {
         await store.getItem(route.params.id);
@@ -61,8 +66,8 @@ const toggleItemMenu = (event) => {
 };
 //--------/item menu
 
-const confirmDelete = () => {
-    store.confirmDeleteItem();
+const copyId = () => {
+    useVaah.copy(store.item.id);
 };
 
 /**
@@ -164,20 +169,15 @@ const formatValue = (value) => {
 
     </div>
 
-    <div class="col-6">
+    <div :class="route.name === 'apps.tenants' ? 'col-12' : 'col-5'">
 
-        <Panel v-if="store && store.item" class="is-small">
+        <Panel v-if="store && store.item" class="vc-dense">
 
             <template class="p-1" #header>
 
-                <div class="flex flex-row align-items-center py-1">
-                    <div class="p-panel-title">
-                        <span>
-                            {{ store.item.name || 'Details' }}
-                        </span>
-                    </div>
-                    <div class="p-panel-title ml-2 text-muted text-sm">
-                        #{{ store.item.id }}
+                <div class="flex flex-row">
+                    <div class="font-semibold vc-text-16">
+                        {{ store.item.name || 'Details' }}
                     </div>
                 </div>
 
@@ -188,15 +188,21 @@ const formatValue = (value) => {
                 <div class="p-inputgroup">
 
                     <Button class="p-button-sm"
+                            :label="'#' + store.item.id"
+                            data-testid="apps-view-item_id"
+                            @click="copyId"/>
+
+                    <Button class="p-button-sm"
+                            label="Edit"
                             icon="pi pi-pencil"
                             data-testid="apps-view-to-edit"
-                            v-tooltip.top="'Update'"
                             @click="store.toEdit(store.item)"/>
 
                     <!--item_menu-->
                     <Button type="button"
                             class="p-button-sm"
                             icon="pi pi-angle-down"
+                            aria-label="Show actions menu"
                             data-testid="apps-view-menu"
                             @click="toggleItemMenu"
                             aria-haspopup="true"/>
@@ -206,25 +212,19 @@ const formatValue = (value) => {
                           :popup="true"/>
                     <!--/item_menu-->
 
-                    <Button class="p-button-sm p-button-danger"
-                            icon="pi pi-trash"
-                            data-testid="apps-view-delete"
-                            v-tooltip.top="'Delete'"
-                            @click="confirmDelete()"/>
-
-                    <Button class="p-button-sm p-button-primary"
+                    <Button class="p-button-sm"
                             icon="pi pi-times"
+                            aria-label="Back to list"
                             data-testid="apps-view-to-list"
-                            v-tooltip.top="'Back to list'"
                             @click="store.toList()"/>
                 </div>
 
             </template>
 
-            <div class="p-2">
+            <div class="mt-2">
 
                 <Message severity="error"
-                         class="p-container-message mb-2"
+                         class="p-container-message"
                          :closable="false"
                          icon="pi pi-trash"
                          v-if="store.item.deleted_at">
@@ -251,8 +251,9 @@ const formatValue = (value) => {
                     reference View page, which iterates the whole item).
                     Tenant counters render as tags, as in the reference.
                 -->
-                <table class="w-full">
-                    <tbody>
+                <div class="p-datatable p-component apps-item-stripes">
+                    <table class="p-datatable-table">
+                        <tbody class="p-datatable-tbody">
                     <template v-for="(value, column) in store.item">
 
                         <template v-if="column === 'name' || column === 'created_by'
@@ -288,8 +289,9 @@ const formatValue = (value) => {
                         </template>
 
                     </template>
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
 
             </div>
 
@@ -298,3 +300,14 @@ const formatValue = (value) => {
     </div>
 
 </template>
+
+<style scoped>
+/* Local replacement for the v3 striped-row class on this hand-rolled view
+   table (same pattern as the core users Item page): the v4 striped rule
+   targets a row class only the <DataTable> component emits, so plain
+   <tr> rows are striped here, bound to the same theme token the engine
+   uses for stripedRows, identical in light and dark. */
+.apps-item-stripes :deep(tr:nth-child(odd)) {
+    background: var(--p-datatable-row-striped-background);
+}
+</style>

@@ -94,7 +94,7 @@ export const useAppStore = defineStore({
                     break;
                 default:
                     this.view = 'small';
-                    this.list_view_width = 6;
+                    this.list_view_width = 7;
                     break
             }
         },
@@ -578,10 +578,13 @@ export const useAppStore = defineStore({
             this.$router.push({name: 'apps.form', params: {id: item.id}});
         },
         //---------------------------------------------------------------------
+        /**
+         * The Tenants count opens the Tenant's Apps list filtered to this
+         * app (search_by=app & q=<app name>), matching the reference.
+         */
         toTenants(item)
         {
-            this.item = vaah().clone(item);
-            this.$router.push({name: 'apps.tenants', params: {id: item.id}});
+            this.$router.push({name: 'tenantapps.index', query: {search_by: 'app', q: item.name}});
         },
         //---------------------------------------------------------------------
     }
