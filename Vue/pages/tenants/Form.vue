@@ -1,5 +1,5 @@
 <script setup>
-import {onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import {useRoute} from 'vue-router';
 
 import {useTenantStore} from '../../stores/store-tenants'
@@ -34,70 +34,51 @@ watch(() => store.item && store.item.name, (newVal) => {
 });
 
 //--------server autocomplete
-const selected_server = ref(null);
-const is_preselecting_server = ref(false);
+/**
+ * Mirrors the item's `server` relation, so the field follows the item on
+ * load and when the store's route watch re-loads a different tenant on the
+ * reused form route — no extra state or watcher needed. Writing through it
+ * (a user selection, or the single-server pre-select) updates the item.
+ */
+const selected_server = computed({
+    get: () => (store.item && store.item.server) || null,
+    set: (server) => {
+        if (!store.item) {
+            return;
+        }
+        store.item.server = server;
+        store.item.vh_saas_server_id = server ? server.id : null;
+        if (server && server.host_type === 'CPanel-MySql') {
+            store.item.database_name = server.meta.cpanel_username + '_';
+            store.item.database_username = server.meta.cpanel_username + '_';
+        }
+    }
+});
 
 /**
- * Load the server for the current route and pre-select it.
+ * Load the server for the current route.
  *
- * Edit: fetch the tenant (so the item carries the `server` relation —
- * list rows cloned into the store do not) and show its current server.
- * Create: when there is exactly one server, pre-select it.
- *
- * Called from onMounted and from the route param watch below — the form
- * route is reused across different :id values, so onMounted alone would
- * leave a stale server when switching between tenants.
+ * Edit: fetch the tenant so the item carries the `server` relation (list
+ * rows cloned into the store do not) — the field then follows the relation.
+ * Create: pre-select the server when there is exactly one.
  */
 const loadServer = async () => {
     if (route.params && route.params.id) {
-        await store.getItem(route.params.id);
-        if (store.item && store.item.server) {
-            /**
-             * Pre-select without triggering the watcher's
-             * vh_saas_server_id / database prefix side effects
-             */
-            is_preselecting_server.value = true;
-            selected_server.value = store.item.server;
-        } else {
-            selected_server.value = null;
+        /**
+         * Fetch only on a fresh load (empty item) — tenant switches on the
+         * reused form route are refetched by the store's route watch
+         */
+        if (!store.item || Object.keys(store.item).length < 1) {
+            await store.getItem(route.params.id);
         }
     } else {
         store.resetItem();
         await store.loadServers();
         if (store.server_list.length === 1) {
             selected_server.value = store.server_list[0];
-        } else {
-            selected_server.value = null;
         }
     }
 };
-
-/**
- * The form route is shared across tenants (form/:id?) — when the id
- * changes the component is reused and onMounted does not re-run
- */
-watch(() => route.params && route.params.id, () => {
-    loadServer();
-});
-
-watch(selected_server, (server) => {
-    /**
-     * The pre-select sets the ref without side effects (the flag is
-     * consumed once) — only real user selections update the item
-     */
-    if (is_preselecting_server.value) {
-        is_preselecting_server.value = false;
-        return;
-    }
-    if (server) {
-        store.item.vh_saas_server_id = server.id;
-
-        if (server.host_type === 'CPanel-MySql') {
-            store.item.database_name = server.meta.cpanel_username + '_';
-            store.item.database_username = server.meta.cpanel_username + '_';
-        }
-    }
-});
 //--------/server autocomplete
 
 //--------form_menu
