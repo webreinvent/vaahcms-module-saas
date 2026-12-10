@@ -40,6 +40,16 @@ onMounted(async () => {
             store.resetItem();
         }
     }
+
+    /**
+     * On create, pre-select the server when there is exactly one
+     */
+    if (!store.item || !store.item.id) {
+        await store.loadServers();
+        if (store.server_list.length === 1) {
+            selected_server.value = store.server_list[0];
+        }
+    }
 });
 
 /**
