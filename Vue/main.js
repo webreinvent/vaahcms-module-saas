@@ -161,14 +161,17 @@ app.component('Toast', Toast);
 //-------------/OpenVue Use
 
 // Plain unlayered <style> overrides. OpenVue's theme `css` override strips
-// `::selection` rules, so the neutral text-selection color must be injected
-// here. Unlayered rules also reliably win over the layered `p-button-sm`
-// sizing, so the panel-header Create/Sync buttons are forced to the admin
-// control height/font to match the core "User" list.
+// `::selection` rules, so a text-selection color must be injected here.
+// A fixed blue tint (not white, and not --p-primary-color, which the
+// neutral theme sets to #171717) so the highlight is visible on light
+// input backgrounds as well as the dark topnav. Unlayered rules also
+// reliably win over the layered `p-button-sm` sizing, so the panel-header
+// Create/Sync buttons are forced to the admin control height/font to match
+// the core "User" list.
 const selectionStyle = document.createElement('style');
 selectionStyle.textContent =
-    '#appSaas ::selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
-    '#appSaas ::-moz-selection { background: rgba(255,255,255,0.22); color: inherit; }\n' +
+    '#appSaas ::selection { background: rgba(28,88,253,0.25); color: inherit; }\n' +
+    '#appSaas ::-moz-selection { background: rgba(28,88,253,0.25); color: inherit; }\n' +
     '#appSaas .saas-panel-action { height: 2.5714rem; font-size: 1rem; }\n' +
     '#appSaas .saas-form-actions .p-button { height: 2.5714rem; font-size: 1rem; }\n' +
     /* InputNumber & AutoComplete render a padded wrapper; drop the padding so
