@@ -220,7 +220,7 @@ const confirmDelete = () => {
                                v-model="store.item.host"/>
                 </VhField>
 
-                <VhField label="Port" class="mb-0" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                <VhField label="Port" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
                          valueClass="col-12 md:col-9">
                     <InputNumber class="w-full p-inputtext-sm"
                                  name="servers-port"
