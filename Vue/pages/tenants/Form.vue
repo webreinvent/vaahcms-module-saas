@@ -348,7 +348,7 @@ const confirmDelete = () => {
                                      :value="1"
                                      data-testid="tenants-is_active"
                                      v-model="store.item.is_active" />
-                        <label for="tenants-is_active">Yes</label>
+                        <label for="tenants-is_active" class="cursor-pointer">Yes</label>
                     </div>
                     <div class="field-radiobutton">
                         <RadioButton name="tenants-is_active-no"
@@ -356,7 +356,7 @@ const confirmDelete = () => {
                                      :value="0"
                                      data-testid="tenants-is_active-no"
                                      v-model="store.item.is_active" />
-                        <label for="tenants-is_active-no">No</label>
+                        <label for="tenants-is_active-no" class="cursor-pointer">No</label>
                     </div>
                 </VhField>
 
