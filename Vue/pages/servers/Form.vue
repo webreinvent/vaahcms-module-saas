@@ -78,7 +78,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div class="col-6">
+    <div class="col-5">
 
         <Panel class="is-small" v-if="store.item">
 
