@@ -16,51 +16,12 @@ defineOptions({
 });
 
 onMounted(async () => {
-
-    /**
-     * If record id is not set in url then
-     * reset item to empty
-     */
-    if (route.params && !route.params.id) {
-        store.resetItem();
-    }
-
-    /**
-     * Fetch the record from the database
-     */
     /**
      * fetch assets required for the form
      */
     await store.getAssets();
 
-    if (route.params && route.params.id) {
-        /**
-         * Always fetch in edit mode so the item includes the server
-         * relation (list rows cloned into the store do not carry it)
-         */
-        await store.getItem(route.params.id);
-    } else {
-        store.resetItem();
-    }
-
-    /**
-     * On update, show the tenant's current server (without triggering
-     * the watcher's vh_saas_server_id / database prefix side effects)
-     */
-    if (store.item && store.item.id && store.item.server) {
-        is_preselecting_server.value = true;
-        selected_server.value = store.item.server;
-    }
-
-    /**
-     * On create, pre-select the server when there is exactly one
-     */
-    if (!store.item || !store.item.id) {
-        await store.loadServers();
-        if (store.server_list.length === 1) {
-            selected_server.value = store.server_list[0];
-        }
-    }
+    await loadServer();
 });
 
 /**
@@ -76,10 +37,53 @@ watch(() => store.item && store.item.name, (newVal) => {
 const selected_server = ref(null);
 const is_preselecting_server = ref(false);
 
+/**
+ * Load the server for the current route and pre-select it.
+ *
+ * Edit: fetch the tenant (so the item carries the `server` relation —
+ * list rows cloned into the store do not) and show its current server.
+ * Create: when there is exactly one server, pre-select it.
+ *
+ * Called from onMounted and from the route param watch below — the form
+ * route is reused across different :id values, so onMounted alone would
+ * leave a stale server when switching between tenants.
+ */
+const loadServer = async () => {
+    if (route.params && route.params.id) {
+        await store.getItem(route.params.id);
+        if (store.item && store.item.server) {
+            /**
+             * Pre-select without triggering the watcher's
+             * vh_saas_server_id / database prefix side effects
+             */
+            is_preselecting_server.value = true;
+            selected_server.value = store.item.server;
+        } else {
+            selected_server.value = null;
+        }
+    } else {
+        store.resetItem();
+        await store.loadServers();
+        if (store.server_list.length === 1) {
+            selected_server.value = store.server_list[0];
+        } else {
+            selected_server.value = null;
+        }
+    }
+};
+
+/**
+ * The form route is shared across tenants (form/:id?) — when the id
+ * changes the component is reused and onMounted does not re-run
+ */
+watch(() => route.params && route.params.id, () => {
+    loadServer();
+});
+
 watch(selected_server, (server) => {
     /**
-     * The first set is a pre-select (edit mode: the tenant's current
-     * server) — skip the vh_saas_server_id / database prefix updates
+     * The pre-select sets the ref without side effects (the flag is
+     * consumed once) — only real user selections update the item
      */
     if (is_preselecting_server.value) {
         is_preselecting_server.value = false;
