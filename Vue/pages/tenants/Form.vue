@@ -236,7 +236,7 @@ const confirmDelete = () => {
                                v-model="store.item.domain"/>
                 </VhField>
 
-                <VhField label="Sub Domain" class="mb-0" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                <VhField label="Sub Domain" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
                          valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-sub_domain"
