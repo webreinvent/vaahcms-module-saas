@@ -344,6 +344,7 @@ const confirmDelete = () => {
                          valueClass="col-12 md:col-9">
                     <div class="field-radiobutton">
                         <RadioButton name="tenants-is_active"
+                                     inputId="tenants-is_active"
                                      :value="1"
                                      data-testid="tenants-is_active"
                                      v-model="store.item.is_active" />
@@ -351,6 +352,7 @@ const confirmDelete = () => {
                     </div>
                     <div class="field-radiobutton">
                         <RadioButton name="tenants-is_active-no"
+                                     inputId="tenants-is_active-no"
                                      :value="0"
                                      data-testid="tenants-is_active-no"
                                      v-model="store.item.is_active" />
