@@ -33,12 +33,23 @@ onMounted(async () => {
      */
     await store.getAssets();
 
-    if (!store.item || Object.keys(store.item).length < 1) {
-        if (route.params && route.params.id) {
-            await store.getItem(route.params.id);
-        } else {
-            store.resetItem();
-        }
+    if (route.params && route.params.id) {
+        /**
+         * Always fetch in edit mode so the item includes the server
+         * relation (list rows cloned into the store do not carry it)
+         */
+        await store.getItem(route.params.id);
+    } else {
+        store.resetItem();
+    }
+
+    /**
+     * On update, show the tenant's current server (without triggering
+     * the watcher's vh_saas_server_id / database prefix side effects)
+     */
+    if (store.item && store.item.id && store.item.server) {
+        is_preselecting_server.value = true;
+        selected_server.value = store.item.server;
     }
 
     /**
@@ -63,8 +74,17 @@ watch(() => store.item && store.item.name, (newVal) => {
 
 //--------server autocomplete
 const selected_server = ref(null);
+const is_preselecting_server = ref(false);
 
 watch(selected_server, (server) => {
+    /**
+     * The first set is a pre-select (edit mode: the tenant's current
+     * server) — skip the vh_saas_server_id / database prefix updates
+     */
+    if (is_preselecting_server.value) {
+        is_preselecting_server.value = false;
+        return;
+    }
     if (server) {
         store.item.vh_saas_server_id = server.id;
 
