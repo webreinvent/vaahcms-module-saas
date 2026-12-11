@@ -100,7 +100,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div class="col-6">
+    <div class="col-5">
 
         <Panel class="is-small" v-if="store.item">
 
@@ -295,17 +295,19 @@ const confirmDelete = () => {
                          valueClass="col-12 md:col-9">
                     <div class="field-radiobutton">
                         <RadioButton name="apps-is_active"
+                                     inputId="apps-is_active"
                                      :value="1"
                                      data-testid="apps-is_active"
                                      v-model="store.item.is_active" />
-                        <label for="apps-is_active">Yes</label>
+                        <label for="apps-is_active" class="cursor-pointer">Yes</label>
                     </div>
                     <div class="field-radiobutton">
                         <RadioButton name="apps-is_active-no"
+                                     inputId="apps-is_active-no"
                                      :value="0"
                                      data-testid="apps-is_active-no"
                                      v-model="store.item.is_active" />
-                        <label for="apps-is_active-no">No</label>
+                        <label for="apps-is_active-no" class="cursor-pointer">No</label>
                     </div>
                 </VhField>
 

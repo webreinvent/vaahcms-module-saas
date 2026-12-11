@@ -170,6 +170,19 @@ export const useTenantStore = defineStore({
             }
         },
         //---------------------------------------------------------------------
+        async loadServers()
+        {
+            /**
+             * Load the server list without a query so the form can
+             * auto-select the server when there is exactly one
+             */
+            await saasAjax(
+                this.ajax_url + '/server',
+                this.afterSearchServer,
+                {query: {q: ''}}
+            );
+        },
+        //---------------------------------------------------------------------
         searchServer(event)
         {
             if (!event || !event.query) {

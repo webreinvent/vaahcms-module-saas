@@ -78,7 +78,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div class="col-6">
+    <div class="col-5">
 
         <Panel class="is-small" v-if="store.item">
 
@@ -220,7 +220,7 @@ const confirmDelete = () => {
                                v-model="store.item.host"/>
                 </VhField>
 
-                <VhField label="Port" class="mb-0" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                <VhField label="Port" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
                          valueClass="col-12 md:col-9">
                     <InputNumber class="w-full p-inputtext-sm"
                                  name="servers-port"
@@ -340,17 +340,19 @@ const confirmDelete = () => {
                          valueClass="col-12 md:col-9">
                     <div class="field-radiobutton">
                         <RadioButton name="servers-is_active"
+                                     inputId="servers-is_active"
                                      :value="1"
                                      data-testid="servers-is_active"
                                      v-model="store.item.is_active" />
-                        <label for="servers-is_active">Yes</label>
+                        <label for="servers-is_active" class="cursor-pointer">Yes</label>
                     </div>
                     <div class="field-radiobutton">
                         <RadioButton name="servers-is_active-no"
+                                     inputId="servers-is_active-no"
                                      :value="0"
                                      data-testid="servers-is_active-no"
                                      v-model="store.item.is_active" />
-                        <label for="servers-is_active-no">No</label>
+                        <label for="servers-is_active-no" class="cursor-pointer">No</label>
                     </div>
                 </VhField>
 

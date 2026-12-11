@@ -1,5 +1,5 @@
 <script setup>
-import {onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import {useRoute} from 'vue-router';
 
 import {useTenantStore} from '../../stores/store-tenants'
@@ -16,30 +16,12 @@ defineOptions({
 });
 
 onMounted(async () => {
-
-    /**
-     * If record id is not set in url then
-     * reset item to empty
-     */
-    if (route.params && !route.params.id) {
-        store.resetItem();
-    }
-
-    /**
-     * Fetch the record from the database
-     */
     /**
      * fetch assets required for the form
      */
     await store.getAssets();
 
-    if (!store.item || Object.keys(store.item).length < 1) {
-        if (route.params && route.params.id) {
-            await store.getItem(route.params.id);
-        } else {
-            store.resetItem();
-        }
-    }
+    await loadServer();
 });
 
 /**
@@ -52,18 +34,51 @@ watch(() => store.item && store.item.name, (newVal) => {
 });
 
 //--------server autocomplete
-const selected_server = ref(null);
-
-watch(selected_server, (server) => {
-    if (server) {
-        store.item.vh_saas_server_id = server.id;
-
-        if (server.host_type === 'CPanel-MySql') {
+/**
+ * Mirrors the item's `server` relation, so the field follows the item on
+ * load and when the store's route watch re-loads a different tenant on the
+ * reused form route — no extra state or watcher needed. Writing through it
+ * (a user selection, or the single-server pre-select) updates the item.
+ */
+const selected_server = computed({
+    get: () => (store.item && store.item.server) || null,
+    set: (server) => {
+        if (!store.item) {
+            return;
+        }
+        store.item.server = server;
+        store.item.vh_saas_server_id = server ? server.id : null;
+        if (server && server.host_type === 'CPanel-MySql') {
             store.item.database_name = server.meta.cpanel_username + '_';
             store.item.database_username = server.meta.cpanel_username + '_';
         }
     }
 });
+
+/**
+ * Load the server for the current route.
+ *
+ * Edit: fetch the tenant so the item carries the `server` relation (list
+ * rows cloned into the store do not) — the field then follows the relation.
+ * Create: pre-select the server when there is exactly one.
+ */
+const loadServer = async () => {
+    if (route.params && route.params.id) {
+        /**
+         * Fetch only on a fresh load (empty item) — tenant switches on the
+         * reused form route are refetched by the store's route watch
+         */
+        if (!store.item || Object.keys(store.item).length < 1) {
+            await store.getItem(route.params.id);
+        }
+    } else {
+        store.resetItem();
+        await store.loadServers();
+        if (store.server_list.length === 1) {
+            selected_server.value = store.server_list[0];
+        }
+    }
+};
 //--------/server autocomplete
 
 //--------form_menu
@@ -97,7 +112,7 @@ const confirmDelete = () => {
 </script>
 <template>
 
-    <div class="col-6">
+    <div class="col-5">
 
         <Panel class="is-small" v-if="store.item">
 
@@ -236,7 +251,7 @@ const confirmDelete = () => {
                                v-model="store.item.domain"/>
                 </VhField>
 
-                <VhField label="Sub Domain" class="mb-0" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
+                <VhField label="Sub Domain" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
                          valueClass="col-12 md:col-9">
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-sub_domain"
@@ -329,17 +344,19 @@ const confirmDelete = () => {
                          valueClass="col-12 md:col-9">
                     <div class="field-radiobutton">
                         <RadioButton name="tenants-is_active"
+                                     inputId="tenants-is_active"
                                      :value="1"
                                      data-testid="tenants-is_active"
                                      v-model="store.item.is_active" />
-                        <label for="tenants-is_active">Yes</label>
+                        <label for="tenants-is_active" class="cursor-pointer">Yes</label>
                     </div>
                     <div class="field-radiobutton">
                         <RadioButton name="tenants-is_active-no"
+                                     inputId="tenants-is_active-no"
                                      :value="0"
                                      data-testid="tenants-is_active-no"
                                      v-model="store.item.is_active" />
-                        <label for="tenants-is_active-no">No</label>
+                        <label for="tenants-is_active-no" class="cursor-pointer">No</label>
                     </div>
                 </VhField>
 

@@ -136,7 +136,7 @@ class TenantsController extends Controller
     public function getServers(Request $request)
     {
         $rules = array(
-            'q' => 'required',
+            'q' => 'nullable',
         );
 
         $validator = \Validator::make( $request->all(), $rules);
@@ -150,10 +150,13 @@ class TenantsController extends Controller
 
         $data = [];
 
-        $list = Server::where(function ($q) use($request){
-            $q->where('name', 'LIKE', '%'.$request->q.'%')
-            ->orWhere('slug', 'LIKE', '%'.$request->q.'%');
-        });
+        $list = Server::query();
+        if ( $request->q ) {
+            $list = $list->where(function ($q) use($request){
+                $q->where('name', 'LIKE', '%'.$request->q.'%')
+                ->orWhere('slug', 'LIKE', '%'.$request->q.'%');
+            });
+        }
 
         $list = $list->take(10)->get();
 
