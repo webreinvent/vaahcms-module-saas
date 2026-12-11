@@ -481,22 +481,22 @@ export const useTenantAppStore = defineStore({
                 'update': {
                     heading: 'Update App',
                     message: 'Are you sure? Update will run <b>migration & seed</b> on ' +
-                        '<b>' + item.name + '</b> database?'
+                        '<b>' + tenant.database_name + '</b> database?'
                 },
                 'migrate': {
                     heading: 'Run Migration',
                     message: 'Are you sure you want to run <b>migration</b> on ' +
-                        '<b>' + item.name + '</b> database?'
+                        '<b>' + tenant.database_name + '</b> database?'
                 },
                 'seed': {
                     heading: 'Run Seed',
                     message: 'Are you sure you want to run <b>seeds</b> on ' +
-                        '<b>' + item.name + '</b> database?'
+                        '<b>' + tenant.database_name + '</b> database?'
                 },
                 'insert-sample-data': {
                     heading: 'Insert Sample Data',
                     message: 'Are you sure? This will insert <b>dummy data</b> on ' +
-                        '<b>' + item.name + '</b> database?'
+                        '<b>' + tenant.database_name + '</b> database?'
                 },
                 'rollback': {
                     heading: 'Migration Rollback',
@@ -505,7 +505,7 @@ export const useTenantAppStore = defineStore({
                 },
                 'wipe': {
                     heading: 'Wipe Data',
-                    message: 'Are you sure? This will drop all the tables on <b>' + item.name +
+                    message: 'Are you sure? This will drop all the tables on <b>' + tenant.database_name +
                         '</b> database?'
                 },
                 'delete-user': {
