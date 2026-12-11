@@ -34,7 +34,12 @@ useVaah.setConfirm(confirm);
             </template>
         </Toast>
 
-        <ConfirmDialog class="p-container-confirm-dialog"/>
+        <ConfirmDialog class="p-container-confirm-dialog">
+            <template #message="slotProps">
+                <span class="p-confirm-dialog-message"
+                      v-html="slotProps.message.message"></span>
+            </template>
+        </ConfirmDialog>
 
         <RouterView />
 
