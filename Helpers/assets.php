@@ -18,6 +18,7 @@ function saas_host_types()
         'MySql',
         'CPanel-MySql',
         'DigitalOcean-MySql',
+        'Lerd-MySql',
     ];
 
     return $list;

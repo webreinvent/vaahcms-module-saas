@@ -9,6 +9,7 @@ use VaahCms\Modules\Saas\Entities\Tenant;
 use VaahCms\Modules\Saas\Libraries\DatabaseManagers\CpanelMySqlDatabaseManager;
 use VaahCms\Modules\Saas\Libraries\DatabaseManagers\MySqlDatabaseManager;
 use VaahCms\Modules\Saas\Libraries\DatabaseManagers\DoMySqlDatabaseManager;
+use VaahCms\Modules\Saas\Libraries\DatabaseManagers\LerdMySqlDatabaseManager;
 use App;
 
 
@@ -48,6 +49,10 @@ class DatabaseManager
 
             case 'DigitalOcean-MySql':
                 $manager = new DoMySqlDatabaseManager($this->server, $this->tenant);
+                break;
+
+            case 'Lerd-MySql':
+                $manager = new LerdMySqlDatabaseManager($this->server, $this->tenant);
                 break;
 
             default:

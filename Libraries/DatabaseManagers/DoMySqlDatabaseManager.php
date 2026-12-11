@@ -162,7 +162,8 @@ class DoMySqlDatabaseManager
         $this->setDatabaseConnectionName($this->server_connection_name, $this->server_config);
 
         try{
-            DB::connection($this->server_connection_name);
+            $connection = DB::connection($this->server_connection_name);
+            $connection->getPdo();
             $response['status'] = 'success';
             $response['messages'][] = 'Successfully connected with the database server';
         }catch(\Exception $e)

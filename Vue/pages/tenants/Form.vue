@@ -283,7 +283,7 @@ const confirmDelete = () => {
                                name="tenants-database_password"
                                data-testid="tenants-database_password"
                                type="password"
-                               v-model="store.item.database_password"/>
+                               v-model="store.item.new_database_password"/>
                 </VhField>
 
                 <VhField label="Database Charset" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"

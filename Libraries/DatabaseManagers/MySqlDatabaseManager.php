@@ -141,7 +141,8 @@ class MySqlDatabaseManager
         $this->setDatabaseConnectionName($this->server_connection_name, $this->server_config);
 
         try{
-            DB::connection($this->server_connection_name);
+            $connection = DB::connection($this->server_connection_name);
+            $connection->getPdo();
             $response['status'] = 'success';
             $response['messages'][] = 'Successfully connected with the database server';
         }catch(\Exception $e)
@@ -271,6 +272,17 @@ class MySqlDatabaseManager
     }
 
     //--------------------------------------------------------
+    /**
+     * The host the tenant's db user account is created for.
+     * Defaults to the server host (app and db on the same machine).
+     * Subclasses can override for environments where the app connects
+     * from a different host than the db server (e.g. containers).
+     */
+    protected function getUserHost()
+    {
+        return $this->server->host;
+    }
+    //--------------------------------------------------------
     public function createDatabaseUser()
     {
 
@@ -283,7 +295,7 @@ class MySqlDatabaseManager
             $this->deleteDatabaseUser();
 
             $sql = "CREATE USER '".$this->tenant_config['username'];
-            $sql .= "'@'".$this->server->host."' IDENTIFIED BY '";
+            $sql .= "'@'".$this->getUserHost()."' IDENTIFIED BY '";
             $sql .= $this->tenant_config['password']."'";
 
             $this->server_connection->statement($sql);
@@ -309,7 +321,7 @@ class MySqlDatabaseManager
             $this->connectToServer();
 
             $sql = "GRANT ALL PRIVILEGES ON ".$this->tenant->database_name;
-            $sql .= ".* TO '".$this->tenant->database_username."'@'".$this->server->host."'";
+            $sql .= ".* TO '".$this->tenant->database_username."'@'".$this->getUserHost()."'";
 
             $this->server_connection->statement($sql);
 
@@ -338,7 +350,7 @@ class MySqlDatabaseManager
             $this->connectToServer();
 
             $sql = "DROP USER '".$this->tenant->database_username;
-            $sql .= "'@'".$this->server->host."'";
+            $sql .= "'@'".$this->getUserHost()."'";
 
             $this->server_connection->statement($sql);
 

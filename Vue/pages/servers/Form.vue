@@ -231,7 +231,8 @@ const confirmDelete = () => {
             <!-- create / update fields merged into this single panel -->
 
                 <div v-if="store.item.host_type === 'MySql'
-                        || store.item.host_type === 'DigitalOcean-MySql'">
+                        || store.item.host_type === 'DigitalOcean-MySql'
+                        || store.item.host_type === 'Lerd-MySql'">
 
                     <VhField label="Username" class="mb-2" labelClass="text-xs col-12 mb-2 md:col-3 md:mb-0"
                              valueClass="col-12 md:col-9">

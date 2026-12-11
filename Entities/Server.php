@@ -37,6 +37,7 @@ class Server extends VaahModel {
         'host',
         'port',
         'username',
+        'password',
         'sslmode',
         'count_tenants',
         'count_db_instances',
