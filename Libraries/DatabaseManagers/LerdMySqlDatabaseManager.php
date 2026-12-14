@@ -6,8 +6,6 @@ use VaahCms\Modules\Saas\Entities\Tenant;
 class LerdMySqlDatabaseManager extends MySqlDatabaseManager
 {
 
-    protected $client_host;
-
     //--------------------------------------------------------
     public function __construct(Server $server, Tenant $tenant=null)
     {
@@ -18,48 +16,21 @@ class LerdMySqlDatabaseManager extends MySqlDatabaseManager
     /**
      * In a containerized setup the app and the db live in different
      * containers, so the tenant app connects from the app container's
-     * host, not the db server's host. MySQL matches accounts by the
-     * client's host, so the tenant user must be created for the host
-     * the app connects from.
+     * host, not the db server's host — a `@<server host>` account
+     * never authenticates there.
      *
-     * Detected at runtime: USER() on the server (admin) connection
-     * reports the host MySQL sees the app container as, which is the
-     * same host every tenant app will present.
+     * The app container's IP is also not stable: lerd re-creates the
+     * docker network on rebuild and the container gets a new address,
+     * which breaks every account pinned to an IP (the old approach
+     * detected the client host via SELECT USER() and required manual
+     * re-provisioning after each rebuild).
+     *
+     * lerd-mysql is only reachable from the local docker network, so
+     * a wildcard host is safe here and survives any IP change.
      */
     protected function getUserHost()
     {
-        if(isset($this->client_host))
-        {
-            return $this->client_host;
-        }
-
-        $this->client_host = $this->server->host;
-
-        try{
-            $this->connectToServer();
-
-            $row = $this->server_connection->selectOne('SELECT USER() as client_user');
-
-            if(isset($row) && isset($row->client_user))
-            {
-                $pos = strrpos($row->client_user, '@');
-
-                if($pos !== false)
-                {
-                    $host = substr($row->client_user, $pos + 1);
-
-                    if(!empty($host))
-                    {
-                        $this->client_host = $host;
-                    }
-                }
-            }
-        }catch(\Exception $e)
-        {
-            //keep the server host fallback
-        }
-
-        return $this->client_host;
+        return '%';
     }
     //--------------------------------------------------------
     //--------------------------------------------------------
