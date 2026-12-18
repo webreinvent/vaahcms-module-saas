@@ -675,13 +675,17 @@ class Tenant extends VaahModel {
     public static function validation($inputs)
     {
 
+        // name/slug/sub_domain become a DNS label in the tenant URL
+        // (sub_domain.central_domain — see getUrlAttribute); a DNS label is
+        // at most 63 characters, so longer values produce URLs that fail
+        // to resolve.
         $rules = array(
             'vh_saas_server_id' => 'required|max:150',
-            'name' => 'required|max:150',
-            'slug' => 'required|max:150',
+            'name' => 'required|max:63',
+            'slug' => 'required|max:63',
             'path' => 'max:150',
             'domain' => 'max:150',
-            'sub_domain' => 'max:150',
+            'sub_domain' => 'max:63',
             'database_name' => 'required|alpha_dash|max:20',
             'database_username' => 'required|alpha_dash|max:20',
             'database_charset' => 'max:150',

@@ -224,6 +224,7 @@ const confirmDelete = () => {
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-name"
                                data-testid="tenants-name"
+                               maxlength="63"
                                v-model="store.item.name"/>
                 </VhField>
 
@@ -232,6 +233,7 @@ const confirmDelete = () => {
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-slug"
                                data-testid="tenants-slug"
+                               maxlength="63"
                                v-model="store.item.slug"/>
                 </VhField>
 
@@ -256,6 +258,7 @@ const confirmDelete = () => {
                     <InputText class="w-full p-inputtext-sm"
                                name="tenants-sub_domain"
                                data-testid="tenants-sub_domain"
+                               maxlength="63"
                                v-model="store.item.sub_domain"/>
                 </VhField>
 
