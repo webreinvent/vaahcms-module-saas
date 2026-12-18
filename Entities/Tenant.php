@@ -1049,6 +1049,13 @@ class Tenant extends VaahModel {
     //-------------------------------------------------
     public static function updateCounts(Tenant $tenant)
     {
+        // A force-deleted model no longer exists — saving it would re-insert
+        // the row (see TenantObserver::forceDeleted).
+        if(!isset($tenant->exists) || !$tenant->exists)
+        {
+            return;
+        }
+
         $tenant->count_apps_active = static::countAppsActive($tenant->id);
         $tenant->count_apps = static::countApps($tenant->id);
         $tenant->save();
