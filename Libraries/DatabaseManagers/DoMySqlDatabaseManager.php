@@ -330,7 +330,9 @@ class DoMySqlDatabaseManager
 
             $this->connectToServer();
 
-            $sql = "GRANT ALL PRIVILEGES ON ".$this->tenant->database_name;
+            // Backtick the database name: numeric or reserved names (e.g. "1")
+            // are valid quoted identifiers but a bare "1.*" is a syntax error.
+            $sql = "GRANT ALL PRIVILEGES ON `".$this->tenant->database_name."`";
             $sql .= ".* TO '".$this->tenant->database_username."'@'%'";
 
             $this->server_connection->statement($sql);

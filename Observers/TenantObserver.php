@@ -36,8 +36,10 @@ class TenantObserver {
 
     public function forceDeleted(Tenant $item)
     {
+        // No Tenant::updateCounts($item) here: after forceDelete the model no
+        // longer exists (exists = false), so save() inside updateCounts would
+        // re-insert the row and silently undo the delete.
         App::syncAppsWithTenants();
-        Tenant::updateCounts($item);
         App::updateCountsForAll();
     }
 

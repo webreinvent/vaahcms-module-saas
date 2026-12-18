@@ -307,7 +307,8 @@ export const useServerStore = defineStore({
             }
 
             if (action === 'bulk-change-status') {
-                if (!this.bulk_action.data.status) {
+                // `0` is a valid status (Inactive) — only reject an unselected placeholder.
+                if (this.bulk_action.data.status === null || this.bulk_action.data.status === undefined || this.bulk_action.data.status === '') {
                     vaah().toastErrors(['Select a status']);
                     return false;
                 }
